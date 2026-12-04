@@ -1,45 +1,85 @@
-const courses=[
- {name:"Algorithme et programmation 1",icon:"</>",color:"#2879b9",tint:"#e9f3fb",desc:"Logique, algorithmes et premières notions de programmation."},
- {name:"Anglais 1",icon:"🇬🇧",color:"#a34e65",tint:"#f8edf0",desc:"Vocabulaire, grammaire et communication en anglais."},
- {name:"Bureautique",icon:"▦",color:"#258b68",tint:"#e8f5ee",desc:"Outils bureautiques et compétences numériques."},
- {name:"Droit",icon:"§",color:"#a67a2c",tint:"#f8f1e3",desc:"Notions fondamentales et principes juridiques."},
- {name:"Entrepreneuriat",icon:"↗",color:"#d07848",tint:"#fbefe8",desc:"Idées, projets et esprit d'initiative."},
- {name:"Expression écrite",icon:"¶",color:"#7754a5",tint:"#f1ecf8",desc:"Méthodes pour écrire avec clarté et précision."},
- {name:"Management général",icon:"◫",color:"#397f9a",tint:"#eaf3f6",desc:"Organisation, coordination et pilotage."},
- {name:"Médias sociaux",icon:"◎",color:"#b15c91",tint:"#f8edf4",desc:"Usages, communication et stratégies sociales."},
- {name:"Recherche documentaire",icon:"⌕",color:"#648448",tint:"#eff4e9",desc:"Rechercher, évaluer et organiser l'information."},
- {name:"Sociologie générale",icon:"◉",color:"#6b68a8",tint:"#efeff9",desc:"Comprendre les sociétés et les faits sociaux."}
-];
-const grid=document.getElementById("grid"),search=document.getElementById("search"),empty=document.getElementById("empty"),toast=document.getElementById("toast");
-const completed=new Set(JSON.parse(localStorage.getItem("eatd_completed")||"[]"));
-function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.classList.remove("show"),2600)}
-function updateProgress(){const count=completed.size,pct=Math.round(count/courses.length*100);document.getElementById("progressValue").textContent=pct+"%";document.getElementById("progressText").textContent=count===0?"Aucun ECUE terminé pour le moment.":count+" ECUE terminé(s) sur 10.";document.getElementById("progressBar").style.width=pct+"%"}
-function render(query=""){const shown=courses.filter(c=>c.name.toLowerCase().includes(query.toLowerCase()));grid.innerHTML=shown.map((c)=>'<article class="course" style="--accent:'+c.color+';--tint:'+c.tint+'"><div class="card-top"><span class="card-icon">'+c.icon+'</span><small>'+(completed.has(c.name)?"✓ TERMINÉ":"ECUE")+'</small></div><h3>'+c.name+'</h3><button data-course="'+c.name.replaceAll('"','&quot;')+'">Accéder au cours　↗</button></article>').join("");empty.hidden=shown.length!==0}
-render();updateProgress();
-function showBase(name){const isHome=name==="Accueil",isCourses=name==="Mes ECUE";document.querySelector(".hero").hidden=!isHome;document.querySelector(".stats-row").hidden=!isHome;document.querySelector(".section-heading").hidden=!(isHome||isCourses);grid.hidden=!(isHome||isCourses);document.querySelector(".lower-grid").hidden=!isHome;document.querySelector(".slogan-banner").hidden=!isHome;document.querySelector(".section-heading h2").innerHTML=isCourses?'Tous mes ECUE <span class="title-dot">.</span>':'Mes ECUE <span class="title-dot">.</span>';document.querySelector(".section-heading p").textContent=isCourses?"Retrouvez vos dix espaces d'apprentissage, classés par ordre alphabétique.":"Des espaces dédiés pour apprendre, pratiquer et progresser."}
-function sectionView(name){document.getElementById("sectionName").textContent=name;document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.section===name));document.getElementById("search").value="";render();const old=document.getElementById("dynamicPanel");if(old)old.remove();showBase(name);if(name==="Accueil"||name==="Mes ECUE"){document.querySelector(".empty").hidden=true;return}
-const panel=document.createElement("section");panel.id="dynamicPanel";panel.className="panel";let content="";
-if(name==="Mes documents"||name==="Mes fichiers")content='<h2>'+name+'</h2><p>Centralisez vos supports de cours et vos fichiers personnels.</p><input type="file" id="fileInput" multiple><p id="fileInfo">Aucun fichier sélectionné.</p><small>Version actuelle : les fichiers sont sélectionnés localement, sans envoi sur un serveur.</small>';
-else if(name==="Révisions"||name==="Mes résumés"||name==="Mes exercices"||name==="Mes QCM"||name==="Fichiers de révision")content='<h2>'+name+'</h2><p>Préparez vos séances de travail et avancez étape par étape.</p><label>ECUE　<select id="revCourse">'+courses.map(c=>'<option>'+c.name+'</option>').join("")+'</select></label><p><input id="revGoal" placeholder="Votre objectif de révision..." style="width:min(100%,380px)"></p><button id="saveRevision">Ajouter mon objectif</button><ul id="revisionList"></ul><hr><p>Vous pouvez marquer un ECUE comme terminé depuis son espace de cours. Votre progression sera alors actualisée sur cet appareil.</p>';
-else if(name==="Forum")content='<h2>Forum étudiant</h2><p>Un espace pour échanger, poser des questions et partager des ressources avec la communauté EATD.</p><p>Le forum collaboratif sera activé après la mise en place des comptes étudiants et du service de modération.</p>';
-else if(name==="Paramètres")content='<h2>Paramètres</h2><p><b>Apparence</b></p><button data-theme="light">Thème clair</button><button data-theme="dark">Thème sombre</button><p><b>Profil étudiant</b></p><input id="firstName" placeholder="Prénom"><input id="lastName" placeholder="Nom"><button id="saveProfile">Enregistrer le profil sur cet appareil</button><p><b>Langue</b></p><select><option>Français</option><option>English</option></select><p><b>Confidentialité et données</b></p><p>EATD AI est un projet d'accompagnement pédagogique destiné aux étudiants. Cette version de démonstration ne dispose pas encore d'un système de compte ou d'une base de données.</p><p><b>Politique d'utilisation</b></p><p>Utilisez les espaces ECUE pour consulter les cours, organiser vos révisions et retrouver les ressources pédagogiques. Vérifiez les informations importantes auprès de vos enseignants.</p>';
-else if(name==="Mon profil")content='<h2>Mon profil étudiant</h2><p>Complétez votre identité pour personnaliser votre espace.</p><p><input id="profileFirst" placeholder="Prénom"> <input id="profileLast" placeholder="Nom"></p><button id="saveProfile">Enregistrer</button><p>Statut : Étudiant L1 EATD</p>';
-else if(name==="Aide")content='<h2>Centre d’aide</h2><p>Bienvenue dans EATD AI. Sélectionnez un ECUE pour ouvrir son espace, utilisez la recherche pour retrouver un sujet et consultez les espaces de révision pour organiser votre travail.</p><p>Les fonctions de connexion, d'assistance IA, d'importation cloud et de forum seront ajoutées dans les prochaines étapes du développement.</p>';
-else if(courses.some(c=>c.name===name)){const c=courses.find(c=>c.name===name);content='<div style="display:flex;align-items:center;gap:12px"><span class="card-icon" style="background:'+c.tint+';color:'+c.color+';width:42px;height:42px;border-radius:12px;display:grid;place-items:center">'+c.icon+'</span><div><span class="section-kicker">ESPACE ECUE</span><h2 style="margin:4px 0">'+c.name+'</h2></div></div><p>'+c.desc+'</p><p>Votre espace de cours accueillera les leçons, les documents, les exercices et l’assistant pédagogique spécialisé.</p><button id="markDone">'+(completed.has(name)?"Retirer le statut terminé":"Marquer cet ECUE comme terminé")+'</button><p><small>Cette progression est enregistrée localement sur cet appareil pour cette version de démonstration.</small></p>'}
-else content='<h2>'+name+'</h2><p>Votre espace pédagogique sera bientôt disponible.</p>';
-panel.innerHTML=content;document.querySelector(".content").insertBefore(panel,document.querySelector("footer"));
-const file=document.getElementById("fileInput");if(file)file.addEventListener("change",()=>document.getElementById("fileInfo").textContent=file.files.length+" fichier(s) sélectionné(s).");
-const save=document.getElementById("saveRevision");if(save)save.addEventListener("click",()=>{const v=document.getElementById("revGoal").value.trim();if(!v)return notify("Écrivez d’abord votre objectif.");const li=document.createElement("li");li.textContent=document.getElementById("revCourse").value+" — "+v;document.getElementById("revisionList").append(li);document.getElementById("revGoal").value="";});
-const mark=document.getElementById("markDone");if(mark)mark.addEventListener("click",()=>{if(completed.has(name))completed.delete(name);else completed.add(name);localStorage.setItem("eatd_completed",JSON.stringify([...completed]));updateProgress();notify(completed.has(name)?"ECUE marqué comme terminé.":"Statut ECUE actualisé.");sectionView(name)});
-const saveProfile=document.getElementById("saveProfile");if(saveProfile)saveProfile.addEventListener("click",()=>{const first=document.getElementById("firstName")?.value.trim()||document.getElementById("profileFirst")?.value.trim()||"",last=document.getElementById("lastName")?.value.trim()||document.getElementById("profileLast")?.value.trim()||"";const full=[first,last].filter(Boolean).join(" ");if(!full)return notify("Saisissez au moins un prénom ou un nom.");localStorage.setItem("eatd_student",full);setStudent(full);notify("Profil enregistré sur cet appareil.");});
-}
-function setStudent(full){document.getElementById("studentName").textContent=full;document.getElementById("avatar").textContent=full.charAt(0).toUpperCase()}
-const savedStudent=localStorage.getItem("eatd_student");if(savedStudent)setStudent(savedStudent);
-document.addEventListener("click",e=>{const nav=e.target.closest("[data-section]");if(nav){sectionView(nav.dataset.section);document.getElementById("sidebar").classList.remove("open");document.getElementById("dynamicPanel")?.scrollIntoView({behavior:"smooth",block:"start"})}const course=e.target.closest("[data-course]");if(course){sectionView(course.dataset.course);document.getElementById("dynamicPanel")?.scrollIntoView({behavior:"smooth",block:"start"})}const theme=e.target.closest("[data-theme]");if(theme){document.body.classList.toggle("dark",theme.dataset.theme==="dark");localStorage.setItem("eatd_theme",theme.dataset.theme);notify("Thème mis à jour.")}});
-document.getElementById("start").addEventListener("click",()=>{sectionView("Mes ECUE");document.getElementById("courses").scrollIntoView({behavior:"smooth"})});
-document.getElementById("viewAll").addEventListener("click",()=>sectionView("Mes ECUE"));
-document.getElementById("search").addEventListener("input",e=>{if(document.getElementById("sectionName").textContent!=="Accueil"&&document.getElementById("sectionName").textContent!=="Mes ECUE")sectionView("Mes ECUE");render(e.target.value);document.getElementById("empty").hidden=grid.children.length!==0});
-document.getElementById("notification").addEventListener("click",()=>{let p=document.getElementById("notificationPanel");if(p){p.remove();return}p=document.createElement("div");p.id="notificationPanel";p.className="notification-panel";p.innerHTML="<b>Notifications</b><p>Bienvenue sur votre espace EATD AI.</p><p>Les notifications de cours et de messages seront activées avec votre compte étudiant.</p>";document.querySelector(".topbar").append(p);document.getElementById("notificationCount").textContent="0"});
-document.getElementById("mobile").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
-document.getElementById("logout").addEventListener("click",()=>notify("La connexion étudiante sera disponible après l’intégration de l’authentification."));
-if(localStorage.getItem("eatd_theme")==="dark")document.body.classList.add("dark");
+(() => {
+  const keys = ["algo","anglais","bureautique","droit","entrepreneuriat","expression","management","medias","recherche","sociologie"];
+  const values = Object.fromEntries(keys.map(key => [key, 0]));
+  try {
+    const saved = JSON.parse(localStorage.getItem("eatd_progress_v2") || "{}");
+    keys.forEach(key => { values[key] = Math.max(0, Math.min(100, Number(saved[key]) || 0)); });
+  } catch (_) {}
+  const overallTrack = document.getElementById("overallTrack");
+  const overallFill = document.getElementById("overallFill");
+  const overallValue = document.getElementById("overallValue");
+  const overallCaption = document.getElementById("overallCaption");
+  const doneCount = document.getElementById("doneCount");
+
+  function refresh() {
+    let total = 0;
+    let completed = 0;
+    keys.forEach(key => {
+      const value = values[key];
+      total += value;
+      if (value === 100) completed++;
+      const track = document.querySelector('[data-progress="' + key + '"]');
+      const fill = track.querySelector(".progress-fill");
+      const label = document.querySelector('[data-value-for="' + key + '"]');
+      fill.style.width = value + "%";
+      label.textContent = value + "%";
+      track.setAttribute("aria-valuenow", String(value));
+    });
+    const average = Math.round(total / keys.length);
+    overallFill.style.width = average + "%";
+    overallValue.textContent = average + "%";
+    overallTrack.setAttribute("aria-valuenow", String(average));
+    overallCaption.textContent = average === 0 ? "Votre parcours commence ici." : average === 100 ? "Félicitations, votre parcours est complété !" : "Continuez à avancer, étape après étape.";
+    doneCount.textContent = String(completed);
+    try { localStorage.setItem("eatd_progress_v2", JSON.stringify(values)); } catch (_) {}
+  }
+
+  function changeProgress(key, amount) {
+    values[key] = Math.max(0, Math.min(100, values[key] + amount));
+    refresh();
+  }
+
+  document.querySelectorAll("[data-progress]").forEach(track => {
+    const key = track.dataset.progress;
+    track.addEventListener("click", event => {
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      values[key] = Math.round(ratio * 10) * 10;
+      refresh();
+    });
+    track.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      changeProgress(key, -10);
+    });
+    track.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); changeProgress(key, 10); }
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); changeProgress(key, -10); }
+      if (event.key === "Home") { event.preventDefault(); values[key] = 0; refresh(); }
+      if (event.key === "End") { event.preventDefault(); values[key] = 100; refresh(); }
+    });
+  });
+
+  overallTrack.addEventListener("click", event => {
+    const rect = overallTrack.getBoundingClientRect();
+    const target = Math.round(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * 10) * 10;
+    const current = Math.round(keys.reduce((sum, key) => sum + values[key], 0) / keys.length);
+    const difference = target - current;
+    if (difference !== 0) {
+      const direction = difference > 0 ? 10 : -10;
+      let remaining = Math.abs(difference);
+      for (let i = 0; i < keys.length && remaining > 0; i++) {
+        const key = keys[i];
+        if ((direction > 0 && values[key] < 100) || (direction < 0 && values[key] > 0)) {
+          changeProgress(key, direction);
+          remaining -= 1;
+        }
+      }
+    }
+    refresh();
+  });
+  overallTrack.addEventListener("keydown", event => {
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); changeProgress(keys[0], 10); }
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); changeProgress(keys[0], -10); }
+  });
+  refresh();
+})();
