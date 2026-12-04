@@ -170,3 +170,87 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 @media(prefers-reduced-motion:reduce){
   .sidebar{transition:none}
 }
+
+
+/* Correctifs responsive ciblant les vrais composants EATD AI */
+@media(max-width:900px){
+  .layout{display:block;min-height:100vh}
+  .sidebar{position:fixed!important;left:0;top:0;bottom:0;z-index:1002;width:min(290px,86vw)!important;min-height:100dvh;height:100dvh!important;flex:0 0 auto!important;padding:24px 18px 18px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;overflow-y:auto!important;overflow-x:hidden!important;transform:translateX(-105%);transition:transform .24s ease}
+  body.mobile-menu-open .sidebar{transform:translateX(0)}
+  .sidebar .brand{padding:0 6px 24px;flex:0 0 auto}
+  .sidebar .brand small,.sidebar .university,.sidebar .side-label,.sidebar .side-bottom{display:block}
+  .sidebar .side-item{width:100%;flex:0 0 auto;display:flex;gap:12px;padding:12px 13px;font-size:12px;text-align:left}
+  .sidebar .side-icon{font-size:16px}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:1001;background:rgba(13,20,42,.5);backdrop-filter:blur(2px)}
+  .sidebar-backdrop[hidden]{display:none}
+  .main{width:100%;min-width:0}
+  .topbar{height:66px;padding:0 20px;gap:12px}
+  .mobile-menu-toggle{display:inline-flex}
+  .page{width:100%;max-width:none;padding:24px 22px}
+  .welcome{display:flex;align-items:center;gap:12px}
+  .welcome-copy{min-width:0}
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview-card{min-width:0}
+  .overview-card:first-child{grid-column:1/-1}
+  .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-layout{grid-template-columns:170px minmax(0,1fr)}
+}
+@media(max-width:650px){
+  .topbar{height:60px;padding:0 12px;gap:9px}
+  .mobile-menu-toggle{width:40px;height:40px;flex:0 0 40px;font-size:25px}
+  .breadcrumb{min-width:0;flex:1;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .breadcrumb span{margin:0 5px}
+  .top-profile{gap:0;flex:0 0 auto}
+  .profile-text{display:none}
+  .page{padding:16px 13px 22px}
+  .welcome{display:block;min-height:0;padding:23px 18px 10px;border-radius:15px}
+  .welcome h1{font-size:clamp(25px,7vw,33px);line-height:1.2;letter-spacing:-1px}
+  .welcome-copy>p{font-size:12px;line-height:1.65}
+  .welcome-meta{gap:7px;flex-wrap:wrap;font-size:8px}
+  .welcome-art{position:relative;inset:auto;width:100%;height:155px;margin:8px auto 0;opacity:.9}
+  .welcome-art svg{width:100%;height:100%;object-fit:contain}
+  .section-intro{display:block;margin:23px 0 13px}
+  .section-intro h2{font-size:19px}
+  .section-intro>p{font-size:11px;line-height:1.55;margin-top:6px}
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .overview-card{padding:13px;min-height:128px}
+  .overview-card:first-child{grid-column:1/-1}
+  .metric-label{font-size:9px;letter-spacing:.6px}
+  .metric-line strong,.mini-stat-number{font-size:24px}
+  .mini-stat-label{font-size:10px}
+  .mini-stat-note{font-size:9px}
+  .course-grid{grid-template-columns:minmax(0,1fr)}
+  .course-card{min-width:0;padding:16px;min-height:0}
+  .course-card h3{font-size:15px}
+  .page-heading{margin:5px 0 17px}
+  .page-heading h1{font-size:24px;overflow-wrap:anywhere}
+  .page-heading p{font-size:12px;line-height:1.6}
+  .search-box{width:100%;max-width:100%}
+  .upload-panel{padding:15px;gap:11px;flex-wrap:wrap}
+  .upload-panel>div:nth-child(2){min-width:0;flex:1}
+  .upload-button{width:100%;text-align:center}
+  .quick-actions{display:grid;grid-template-columns:1fr;gap:9px}
+  .quick-actions button{width:100%;text-align:left}
+  .settings-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  .settings-nav{display:flex;gap:5px;overflow-x:auto;white-space:nowrap}
+  .settings-nav button{flex:0 0 auto}
+  .settings-content{padding:15px;min-width:0}
+  .settings-content input,.settings-content select,.settings-content textarea{width:100%;max-width:100%;min-width:0}
+  .forum-banner{flex-wrap:wrap;padding:18px}
+  .forum-banner>div:nth-child(2){min-width:0;flex:1}
+  .forum-banner p{font-size:11px}
+  .forum-section-title{display:block}
+  .forum-section-title>p{text-align:left;margin-top:7px}
+  .forum-categories{grid-template-columns:1fr}
+  .forum-categories .forum-category{padding:16px}
+  .assignment-workspace,.resource-list-panel,.forum-room{padding:14px;min-width:0}
+  .assignment-heading{gap:9px}
+  .assignment-heading h2{font-size:16px}
+  .assignment-result-head{align-items:flex-start;flex-wrap:wrap}
+  .document-panel{max-width:100%;overflow-wrap:anywhere}
+  .document-content{overflow-wrap:anywhere;white-space:pre-wrap}
+  .file-row{flex-wrap:wrap;gap:8px}
+  .file-row>div{min-width:0;flex:1;overflow-wrap:anywhere}
+  footer{gap:8px;flex-wrap:wrap;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
