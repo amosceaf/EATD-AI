@@ -1,113 +1,104 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#16845a"><meta name="description" content="EATD AI — votre allié pour une formation d'excellence à l'UVCI.">
-<title>EATD AI — Espace étudiant UVCI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18243b">
+<meta name="description" content="EATD AI — votre espace d'apprentissage et de progression à l'UVCI.">
+<title>EATD AI — Espace étudiant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<div class="app">
-<aside class="sidebar" id="sidebar">
-  <a class="university-brand" href="#" aria-label="UVCI accueil">
-    <span class="uvci-mark"><b>U</b><i>V</i></span>
-    <span><strong>UVCI</strong><small>Université Virtuelle<br>de Côte d'Ivoire</small></span>
-  </a>
-  <div class="cap-wrap"><span class="cap-icon">🎓</span></div>
-  <div class="side-intro"><b>EATD AI</b><p>Votre assistant intelligent pour réussir à l'UVCI.</p></div>
-  <div class="side-ribbon"><span>APPRENDRE AUTREMENT&nbsp; · &nbsp;RÉUSSIR ENSEMBLE</span></div>
-  <label class="nav-label">MENU PRINCIPAL</label>
-  <nav>
-    <button class="nav active" data-section="Accueil"><span>⌂</span>Accueil</button>
-    <button class="nav" data-section="Mes ECUE"><span>▦</span>Mes ECUE</button>
-    <button class="nav" data-section="Mes documents"><span>▤</span>Mes documents</button>
-    <button class="nav" data-section="Révisions"><span>✎</span>Mes révisions</button>
-    <button class="nav" data-section="Mon profil"><span>◉</span>Mon profil</button>
-    <button class="nav" data-section="Paramètres"><span>⚙</span>Paramètres</button>
-    <button class="nav" data-section="Aide"><span>?</span>Aide</button>
-  </nav>
-  <div class="side-bottom">
-    <button class="nav logout" id="logout"><span>↪</span>Se déconnecter</button>
-    <div class="side-motto">« Apprendre autrement,<br>réussir ensemble. »</div>
-    <div class="flag-stripe"><i></i><i></i><i></i></div>
-  </div>
-</aside>
-<main>
-<header class="topbar">
-  <button class="mobile" id="mobile" aria-label="Ouvrir le menu">☰</button>
-  <div class="crumb">EATD AI <i>/</i> <b id="sectionName">Accueil</b></div>
-  <div class="top-actions">
-    <label class="global-search"><span>⌕</span><input id="search" type="search" placeholder="Rechercher un ECUE, un sujet..."></label>
-    <button class="notification" id="notification" aria-label="Notifications">♧<span class="notification-count" id="notificationCount">2</span></button>
-    <div class="student"><span class="avatar" id="avatar">É</span><span><b id="studentName">Étudiant</b><small>Étudiant L1 EATD</small></span><span class="chevron">⌄</span></div>
-  </div>
-</header>
-<div class="content">
-<section class="hero">
-  <div class="hero-copy">
-    <span class="eyebrow"><i></i> L'UNIVERSITÉ À PORTÉE DE CLIC</span>
-    <h1>Bienvenue sur <strong>EATD AI</strong></h1>
-    <p>Votre plateforme intelligente pour comprendre, réviser et exceller à l'UVCI.</p>
-    <button id="start" class="start-button">Commencer maintenant <span>↗</span></button>
-    <div class="hero-proof"><span>✦</span> Apprends à ton rythme, progresse chaque jour.</div>
-  </div>
-  <div class="hero-art" aria-label="Illustration d'étudiants et d'un robot assistant">
-    <div class="campus-photo">
-      <div class="photo-sky"></div><div class="campus-building"><span>UVCI</span></div>
-      <div class="student-figure student-one"><i></i><b></b></div>
-      <div class="student-figure student-two"><i></i><b></b></div>
-      <div class="student-figure student-three"><i></i><b></b></div>
-      <span class="photo-caption">ENSEMBLE VERS LA RÉUSSITE</span>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">E<span>.</span></div>
+      <div><strong>EATD AI</strong><small>ESPACE ÉTUDIANT</small></div>
     </div>
-    <div class="mascot">
-      <div class="bot-antenna"></div><div class="bot-head"><span class="bot-eye"></span><span class="bot-eye wink"></span><span class="bot-smile"></span><i class="bot-cheek"></i></div>
-      <div class="bot-body"><span class="bot-logo">EATD<br><b>AI</b></span></div>
-      <div class="bot-arm"></div><div class="tablet"><b>EATD AI</b><small>Mon assistant</small></div><div class="thumb">👍</div>
+    <div class="university"><span class="university-seal">U</span><div><b>Université Virtuelle</b><small>de Côte d'Ivoire</small></div></div>
+    <div class="side-label">ESPACE DE TRAVAIL</div>
+    <div class="side-item selected"><span class="side-icon">⌂</span>Vue d'ensemble</div>
+    <div class="side-item"><span class="side-icon">▦</span>Mes ECUE</div>
+    <div class="side-item"><span class="side-icon">▤</span>Mes ressources</div>
+    <div class="side-item"><span class="side-icon">✎</span>Révisions</div>
+    <div class="side-item"><span class="side-icon">◉</span>Mon parcours</div>
+    <div class="side-bottom">
+      <div class="quote-mark">“</div>
+      <p>La connaissance prend de la valeur lorsqu'on la transforme en compétence.</p>
+      <div class="side-year">ANNÉE UNIVERSITAIRE 2026 — 2027</div>
     </div>
-    <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
-  </div>
-  <div class="hero-bottomline"><span>UVCI · E-ADMINISTRATION ET TRANSFORMATION DIGITALE</span><span>01 / APPRENDRE</span></div>
-</section>
+  </aside>
 
-<section class="stats-row">
-  <article class="progress-card">
-    <div class="stat-icon green">↗</div><div class="stat-main"><span>VOTRE PROGRESSION GLOBALE</span><strong id="progressValue">0%</strong><small id="progressText">Aucun ECUE terminé pour le moment.</small></div>
-    <div class="progress-track"><i id="progressBar"></i></div>
-  </article>
-  <article class="count-card"><div class="stat-icon violet">▦</div><div><strong>10 ECUE</strong><small>à votre disposition</small></div><span class="count-decoration">10</span></article>
-</section>
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">EATD AI <span>/</span> <b>Vue d'ensemble</b></div>
+      <div class="top-profile"><div class="avatar">É</div><div><b>Espace étudiant</b><small>Licence 1 · EATD</small></div></div>
+    </header>
 
-<section class="section-heading" id="courses">
-  <div><span class="section-kicker">VOTRE PARCOURS UNIVERSITAIRE</span><h2>Mes ECUE <span class="title-dot">.</span></h2><p>Des espaces dédiés pour apprendre, pratiquer et progresser.</p></div>
-  <button class="view-all" id="viewAll">Voir tous les ECUE <span>→</span></button>
-</section>
-<section class="course-grid" id="grid"></section>
-<p class="empty" id="empty" hidden>Aucun ECUE ne correspond à votre recherche.</p>
+    <div class="page">
+      <section class="welcome">
+        <div class="welcome-copy">
+          <div class="overline"><span></span> VOTRE ESPACE D'APPRENTISSAGE</div>
+          <h1>Chaque jour est une<br><em>occasion de progresser.</em></h1>
+          <p>Retrouvez vos enseignements, suivez votre parcours et avancez à votre rythme dans votre formation en e-administration et transformation digitale.</p>
+          <div class="welcome-meta"><span>ANNÉE 1</span><i></i><span>10 UNITÉS D'ENSEIGNEMENT</span><i></i><span>UVCI</span></div>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="book book-back"></div><div class="book book-front"><span>APPRENDRE</span><b>∞</b><small>PROGRESSER</small></div>
+          <div class="art-star star-a">✦</div><div class="art-star star-b">✧</div>
+          <div class="art-number">01</div>
+        </div>
+      </section>
 
-<section class="lower-grid">
-  <article class="quick-panel">
-    <div class="panel-heading"><div><span class="section-kicker">POUR AVANCER</span><h3>Espace de révision rapide</h3></div><span class="panel-symbol">✦</span></div>
-    <div class="quick-actions">
-      <button data-section="Mes résumés"><span class="quick-icon peach">▤</span><b>Mes résumés</b><small>Revoir l'essentiel</small></button>
-      <button data-section="Mes exercices"><span class="quick-icon mint">✎</span><b>Mes exercices</b><small>Passer à la pratique</small></button>
-      <button data-section="Mes QCM"><span class="quick-icon lilac">☷</span><b>Mes QCM</b><small>Tester mes acquis</small></button>
-      <button data-section="Mes fichiers"><span class="quick-icon yellow">▧</span><b>Mes fichiers</b><small>Retrouver mes supports</small></button>
+      <section class="overview">
+        <div class="section-intro"><div><div class="eyebrow">VOTRE PARCOURS</div><h2>Vue d'ensemble</h2></div><p>Un aperçu simple de votre évolution académique.</p></div>
+        <div class="overview-grid">
+          <article class="overview-card overall-card">
+            <div class="card-heading"><span class="metric-icon purple">◒</span><span class="metric-label">PROGRESSION GLOBALE</span></div>
+            <div class="metric-line"><strong id="overallValue">0%</strong><span id="overallCaption">Votre parcours commence ici.</span></div>
+            <div class="progress-track overall-track" id="overallTrack" role="slider" tabindex="0" aria-label="Progression globale" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="overallFill"></div></div>
+            <div class="track-legend"><span>Début du parcours</span><span>Objectif : 100%</span></div>
+          </article>
+          <article class="overview-card mini-stat">
+            <span class="metric-icon blue">▦</span><div class="mini-stat-number">10</div><div class="mini-stat-label">ECUE au programme</div><div class="mini-stat-note">Votre année de formation</div>
+          </article>
+          <article class="overview-card mini-stat">
+            <span class="metric-icon gold">◎</span><div class="mini-stat-number" id="doneCount">0</div><div class="mini-stat-label">ECUE complétés</div><div class="mini-stat-note">Sur l'ensemble du programme</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="courses-section">
+        <div class="section-intro"><div><div class="eyebrow">VOS ENSEIGNEMENTS</div><h2>Mes ECUE</h2></div><p>Suivez votre avancement dans chaque unité.</p></div>
+        <div class="course-grid" id="courseGrid">
+          <article class="course-card"><div class="course-top"><span class="course-symbol blue-bg">⌘</span><span class="course-index">01</span></div><h3>Algorithme et programmation 1</h3><p>Logique, résolution de problèmes et bases de programmation.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="algo">0%</b></div><div class="progress-track course-track" data-progress="algo" role="slider" tabindex="0" aria-label="Progression Algorithme et programmation 1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol coral-bg">文</span><span class="course-index">02</span></div><h3>Anglais 1</h3><p>Vocabulaire, grammaire et communication en anglais.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="anglais">0%</b></div><div class="progress-track course-track" data-progress="anglais" role="slider" tabindex="0" aria-label="Progression Anglais 1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol mint-bg">▤</span><span class="course-index">03</span></div><h3>Bureautique</h3><p>Maîtrise des outils numériques et de la bureautique.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="bureautique">0%</b></div><div class="progress-track course-track" data-progress="bureautique" role="slider" tabindex="0" aria-label="Progression Bureautique" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol gold-bg">§</span><span class="course-index">04</span></div><h3>Droit</h3><p>Principes juridiques et notions fondamentales du droit.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="droit">0%</b></div><div class="progress-track course-track" data-progress="droit" role="slider" tabindex="0" aria-label="Progression Droit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol coral-bg">↗</span><span class="course-index">05</span></div><h3>Entrepreneuriat</h3><p>Esprit d'initiative, création et conduite de projet.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="entrepreneuriat">0%</b></div><div class="progress-track course-track" data-progress="entrepreneuriat" role="slider" tabindex="0" aria-label="Progression Entrepreneuriat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol purple-bg">¶</span><span class="course-index">06</span></div><h3>Expression écrite</h3><p>Structurer ses idées et communiquer avec précision.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="expression">0%</b></div><div class="progress-track course-track" data-progress="expression" role="slider" tabindex="0" aria-label="Progression Expression écrite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol blue-bg">◫</span><span class="course-index">07</span></div><h3>Management général</h3><p>Organisation, coordination et fonctionnement des équipes.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="management">0%</b></div><div class="progress-track course-track" data-progress="management" role="slider" tabindex="0" aria-label="Progression Management général" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol pink-bg">◎</span><span class="course-index">08</span></div><h3>Médias sociaux</h3><p>Communication numérique, plateformes et communautés.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="medias">0%</b></div><div class="progress-track course-track" data-progress="medias" role="slider" tabindex="0" aria-label="Progression Médias sociaux" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol mint-bg">⌕</span><span class="course-index">09</span></div><h3>Recherche documentaire</h3><p>Identifier, évaluer et exploiter des sources fiables.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="recherche">0%</b></div><div class="progress-track course-track" data-progress="recherche" role="slider" tabindex="0" aria-label="Progression Recherche documentaire" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+          <article class="course-card"><div class="course-top"><span class="course-symbol purple-bg">◉</span><span class="course-index">10</span></div><h3>Sociologie générale</h3><p>Comprendre les faits sociaux et les dynamiques collectives.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="sociologie">0%</b></div><div class="progress-track course-track" data-progress="sociologie" role="slider" tabindex="0" aria-label="Progression Sociologie générale" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
+        </div>
+        <p class="progress-hint">Pour actualiser une progression, cliquez sur sa barre ou utilisez les flèches du clavier. Chaque clic ajoute 10 points ; un clic droit la diminue.</p>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="note-card">
+          <div class="note-icon">✦</div><div><div class="eyebrow">UN PAS À LA FOIS</div><h3>La régularité construit la réussite.</h3><p>Avancez progressivement, consolidez vos acquis et prenez le temps de comprendre chaque notion.</p></div>
+        </article>
+        <article class="resource-card"><div class="eyebrow">VOS OUTILS</div><h3>Un espace organisé pour apprendre.</h3><div class="resource-list"><div><span>▤</span>Supports de cours</div><div><span>✎</span>Fiches de révision</div><div><span>⌂</span>Ressources personnelles</div></div></article>
+      </section>
+      <footer><span>EATD AI · UVCI</span><span>Apprendre · Comprendre · Progresser</span></footer>
     </div>
-  </article>
-  <article class="resources-panel">
-    <div class="panel-heading"><div><span class="section-kicker">VOS SUPPORTS</span><h3>Ressources utiles</h3></div><span class="panel-symbol">⌁</span></div>
-    <button class="resource-link" data-section="Bibliothèque de cours commune"><span class="resource-icon">▤</span><span><b>Bibliothèque de cours commune</b><small>Les ressources pédagogiques</small></span><i>↗</i></button>
-    <button class="resource-link" data-section="Mes documents"><span class="resource-icon">▧</span><span><b>Mes documents personnels</b><small>Vos fichiers importés</small></span><i>↗</i></button>
-    <button class="resource-link" data-section="Fichiers de révision"><span class="resource-icon">✧</span><span><b>Fichiers de révision</b><small>Vos supports de préparation</small></span><i>↗</i></button>
-  </article>
-</section>
-<section class="slogan-banner"><span class="slogan-mark">✦</span><div><small>LA RÉUSSITE COMMENCE ICI</small><h3>EATD AI, votre allié pour une formation d'excellence.</h3></div><button data-section="Forum">Rejoindre le forum <span>↗</span></button></section>
-<footer><span>© 2026 EATD AI · UVCI</span><span>Apprendre autrement · Comprendre profondément · Réussir durablement</span></footer>
+  </main>
 </div>
-</main>
-</div>
-<div class="toast" id="toast"></div>
 <script src="./script.js"></script>
-</body></html>
+</body>
+</html>
