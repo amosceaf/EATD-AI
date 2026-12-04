@@ -1,8 +1,8 @@
-import { createClient } from "https://esm.sh/@neon/neon-js";
+import { createAuthClient } from "https://esm.sh/@neon/auth";
 
 const AUTH_URL = "https://ep-dry-leaf-bhl34k4z.neonauth.c-10.eu-central-1.aws.neon.tech/eatd_ai/auth";
 const DATA_URL = "https://ep-dry-leaf-bhl34k4z.apirest.c-10.eu-central-1.aws.neon.tech/eatd_ai/rest/v1";
-const neon = createClient({ auth: { url: AUTH_URL }, dataApi: { url: DATA_URL } });
+const auth = createAuthClient(AUTH_URL);
 
 const style = document.createElement("style");
 style.textContent = `
@@ -56,7 +56,7 @@ async function getToken() {
     if (token) return token;
   }
   if (typeof neon.auth?.getSession === "function") {
-    const result = await neon.auth.getSession();
+    const result = await auth.getSession();
     const token = result?.data?.session?.access_token || result?.session?.access_token;
     if (token) return token;
   }
@@ -65,7 +65,7 @@ async function getToken() {
 
 async function dataRequest(table, query = "", options = {}) {
   const token = await getToken();
-  if (!token) throw new Error("Session expirée. Reconnectez-vous.");
+  if (!token) throw new Error("Jeton d’accès indisponible après connexion. Reconnectez-vous.");
   const response = await fetch(DATA_URL + "/" + table + query, {
     method: options.method || "GET",
     headers: {
@@ -80,7 +80,7 @@ async function dataRequest(table, query = "", options = {}) {
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
   if (!response.ok) {
     const detail = data?.message || data?.hint || data?.details || (typeof data === "string" ? data : "Réponse sans détail");
-    throw new Error("Data API " + response.status + " — " + detail);
+    throw new Error("Erreur du profil (" + response.status + ") : " + detail + " · URL : " + DATA_URL + "/" + table);
   }
   return data;
 }
@@ -113,7 +113,7 @@ function revealApp(user, profile) {
     logout.id = "eatd-logout";
     logout.type = "button";
     logout.textContent = "Déconnexion";
-    logout.addEventListener("click", async () => { await neon.auth.signOut(); location.reload(); });
+    logout.addEventListener("click", async () => { await auth.signOut(); location.reload(); });
     top.append(logout);
   }
   window.dispatchEvent(new CustomEvent("eatd-auth-ready", { detail: { user, profile } }));
@@ -122,7 +122,7 @@ function revealApp(user, profile) {
 async function restoreSession() {
   try {
     const result = await neon.auth.getSession();
-    const user = result?.data?.user || result?.user || result?.data?.session?.user;
+    if (result?.error) throw result.error;\n    const user = result?.data?.user || result?.user;
     if (!user?.id) return;
     const profile = await establishProfile(user);
     revealApp(user, profile);
@@ -141,9 +141,9 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
   message("");
   try {
     if (!email.includes("uvci")) throw new Error("Utilisez votre adresse e-mail étudiante UVCI.");
-    const result = await neon.auth.signIn.email({ email, password });
-    const sessionResult = await neon.auth.getSession();
-    const user = sessionResult?.data?.user || sessionResult?.user || sessionResult?.data?.session?.user || result?.data?.user || result?.user;
+    const result = await auth.signIn.email({ email, password });
+    const sessionResult = await auth.getSession();
+    if (result?.error) throw result.error;\n    const user = sessionResult?.data?.user || sessionResult?.user || result?.data?.user || result?.user;
     if (!user?.id) throw new Error("La connexion n’a pas été confirmée. Vérifiez vos identifiants.");
     message("Connexion réussie. Chargement de votre espace…", false);
     const profile = await establishProfile(user);
@@ -156,4 +156,4 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
   }
 });
 
-restoreSession();
+restoreSession().catch(error => message("Initialisation de session : " + (error?.message || error)));
