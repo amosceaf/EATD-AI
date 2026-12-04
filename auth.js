@@ -202,7 +202,7 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
         if (result?.error) throw new Error(result.error.message || "Identifiants incorrects.");
       } catch (signInError) {
         const reason = signInError?.message || "";
-        if (!/email.*not verified|email.*is not verified/i.test(reason)) throw signInError;
+        if (!/email.*not verified|email.*is not verified|email verification required|verification required/i.test(reason)) throw signInError;
         await neon.auth.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
         pendingEmail = email;
         otpPending = true;
