@@ -54,3 +54,13 @@ body.theme-lavender{--accent:#7556b8;--accent-soft:#eee7ff;--surface:#fcfaff;--b
 body.theme-amber{--accent:#b97813;--accent-soft:#fff0d2;--surface:#fffdf7;--bg:#fff8e9}
 body.theme-midnight{--accent:#69c7ff;--accent-soft:#243d5e;--surface:#17263c;--bg:#0e1a2b;color:#edf5ff}
 body.theme-mint{--accent:#159b87;--accent-soft:#d9f7ef;--surface:#f6fffc;--bg:#e9faf5}
+
+.forum-room,.oral-quiz,.password-panel{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.forum-posts,.public-reviews{display:grid;gap:12px;margin:18px 0}
+.forum-post,.review-card{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.forum-post small,.review-card small{display:block;color:var(--muted);margin-top:4px}
+.forum-post p,.review-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+.forum-post button{border:0;background:transparent;color:#b54747;cursor:pointer}
+.qcm-picker{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.qcm-picker button,.forum-categories article button{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer}
+.oral-quiz button{margin:6px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
