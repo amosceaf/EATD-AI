@@ -46,16 +46,16 @@ const message = (value, bad = true) => {
 };
 
 async function getToken() {
-  if (typeof neon.auth?.token === "function") {
-    const result = await neon.auth.token();
+  if (typeof auth?.token === "function") {
+    const result = await auth.token();
     const token = result?.data?.token || result?.token;
     if (token) return token;
   }
-  if (typeof neon.auth?.getJWTToken === "function") {
-    const token = await neon.auth.getJWTToken();
+  if (typeof auth?.getJWTToken === "function") {
+    const token = await auth.getJWTToken();
     if (token) return token;
   }
-  if (typeof neon.auth?.getSession === "function") {
+  if (typeof auth?.getSession === "function") {
     const result = await auth.getSession();
     const token = result?.data?.session?.access_token || result?.session?.access_token;
     if (token) return token;
@@ -121,8 +121,8 @@ function revealApp(user, profile) {
 
 async function restoreSession() {
   try {
-    const result = await neon.auth.getSession();
-    if (result?.error) throw result.error;\n    const user = result?.data?.user || result?.user;
+    const result = await auth.getSession();
+    if (result?.error) throw result.error;    const user = result?.data?.user || result?.user;
     if (!user?.id) return;
     const profile = await establishProfile(user);
     revealApp(user, profile);
@@ -143,7 +143,7 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
     if (!email.includes("uvci")) throw new Error("Utilisez votre adresse e-mail étudiante UVCI.");
     const result = await auth.signIn.email({ email, password });
     const sessionResult = await auth.getSession();
-    if (result?.error) throw result.error;\n    const user = sessionResult?.data?.user || sessionResult?.user || result?.data?.user || result?.user;
+    if (result?.error) throw result.error;    const user = sessionResult?.data?.user || sessionResult?.user || result?.data?.user || result?.user;
     if (!user?.id) throw new Error("La connexion n’a pas été confirmée. Vérifiez vos identifiants.");
     message("Connexion réussie. Chargement de votre espace…", false);
     const profile = await establishProfile(user);
