@@ -2,14 +2,14 @@
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18243b"><meta name="description" content="EATD AI — votre espace d'apprentissage numérique à l'UVCI."><title>EATD AI — Espace étudiant</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css"></head>
 <body>
 <style>
-#eatd-auth-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:rgba(10,18,38,.82);backdrop-filter:blur(12px)}
-#eatd-auth-card{width:min(100%,460px);box-sizing:border-box;background:#fff;color:#17233b;border-radius:24px;padding:30px;box-shadow:0 24px 90px #0005;font-family:inherit}
+#eatd-auth-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;overflow-y:auto;background:rgba(10,18,38,.82);backdrop-filter:blur(12px)}
+#eatd-auth-card{width:min(100%,460px);max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;background:#fff;color:#17233b;border-radius:24px;padding:30px;box-shadow:0 24px 90px #0005;font-family:inherit}
 #eatd-auth-card h2{font-size:26px;margin:0 0 8px;color:#18243b}#eatd-auth-card p{color:#667085;line-height:1.55}
 #eatd-auth-card label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
 #eatd-auth-card input{width:100%;box-sizing:border-box;border:1px solid #d8deea;border-radius:11px;padding:13px;font:inherit;background:#fff;color:#17233b}
 #eatd-auth-card button{border:0;border-radius:11px;padding:13px 16px;font-weight:700;cursor:pointer}
 #eatd-auth-submit{width:100%;margin-top:18px;background:#243d70;color:#fff}
-#eatd-auth-toggle{background:transparent;color:#294b83;margin-top:8px}
+#eatd-auth-toggle{display:block;width:100%;background:#f5f7fc;color:#294b83;border:1px solid #d9e2f2;margin:12px 0 8px;padding:12px 16px}
 #eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}
 #eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 #eatd-auth-brand{font-weight:800;letter-spacing:.08em;color:#304f8d;margin-bottom:15px}
@@ -19,6 +19,7 @@
 <div id="eatd-auth-brand">EATD AI · UVCI</div>
 <h2 id="eatd-auth-title">Bienvenue sur EATD AI</h2>
 <p id="eatd-auth-intro">Connectez-vous avec votre compte étudiant pour accéder à votre espace d’apprentissage.</p>
+<button id="eatd-auth-toggle" type="button">Créer un compte étudiant</button>
 <form id="eatd-auth-form">
 <div id="eatd-auth-fields" hidden><div><label for="eatd-first">Prénom</label><input id="eatd-first" autocomplete="given-name"></div><div><label for="eatd-last">Nom</label><input id="eatd-last" autocomplete="family-name"></div></div>
 <label for="eatd-email">Adresse e-mail UVCI</label><input id="eatd-email" type="email" autocomplete="username" required placeholder="votre.adresse@...">
@@ -26,7 +27,6 @@
 
 <p id="eatd-auth-message"></p><button id="eatd-auth-submit" type="submit">Se connecter</button>
 </form>
-<button id="eatd-auth-toggle" type="button">Créer un compte étudiant</button>
 <p style="font-size:11px;margin:14px 0 0">Les cours et ressources de démonstration ne remplacent pas les supports officiels de l’UVCI.</p>
 </section></div>
 <div class="layout">
