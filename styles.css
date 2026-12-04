@@ -64,3 +64,18 @@ body.theme-mint{--accent:#159b87;--accent-soft:#d9f7ef;--surface:#f6fffc;--bg:#e
 .qcm-picker{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
 .qcm-picker button,.forum-categories article button{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--accent-soft);color:var(--accent);font-weight:700;cursor:pointer}
 .oral-quiz button{margin:6px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+
+/* Illustration numérique EATD AI */
+.tech-visual{right:1.5%;width:43%;height:100%;display:grid;place-items:center;pointer-events:none}
+.tech-visual svg{width:100%;max-width:520px;height:auto;overflow:visible;filter:drop-shadow(0 18px 22px #26305a24)}
+@media(max-width:650px){.tech-visual{width:65%;height:170px;right:-4%;bottom:-5px;top:auto;opacity:.58}.tech-visual svg{max-width:330px}}
+/* Thèmes complets */
+body.theme-ocean{--paper:#eef8fb;--navy:#123d59}
+body.theme-emerald{--paper:#eff8f3;--navy:#174b3d}
+body.theme-lavender{--paper:#f7f2ff;--navy:#40305e}
+body.theme-amber{--paper:#fff8eb;--navy:#67451c}
+body.theme-midnight{--paper:#e9edf8;--navy:#17233f}
+body.theme-mint{--paper:#effaf6;--navy:#24584b}
+body.theme-violet{--paper:#f5f0ff;--navy:#30205a}
+body.theme-sunset{--paper:#fff5f5;--navy:#512c45}
+body.theme-dark .welcome{background:linear-gradient(115deg,#30284f,#253754,#1e4a45)}
