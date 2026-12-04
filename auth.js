@@ -14,8 +14,7 @@ style.textContent = `
 #eatd-auth-card button{border:0;border-radius:11px;padding:13px 16px;font-weight:700;cursor:pointer}
 #eatd-auth-submit{width:100%;margin-top:18px;background:#243d70;color:#fff}
 #eatd-auth-toggle{background:transparent;color:#294b83;margin-top:8px}
-#eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}\n#eatd-otp-wrap[hidden]{display:none}\n#eatd-otp{letter-spacing:.35em;text-align:center;font-size:22px}
-#eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#eatd-auth-fields[hidden]{display:none}
+#eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}\n#eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#eatd-auth-fields[hidden]{display:none}
 #eatd-auth-brand{font-weight:800;letter-spacing:.08em;color:#304f8d;margin-bottom:15px}
 #eatd-logout{border:1px solid #d8deea;background:#fff;color:#243d70;border-radius:9px;padding:8px 12px;margin-left:10px;cursor:pointer}
 `;
@@ -65,7 +64,13 @@ const setMode = (signup) => {
 $("eatd-auth-toggle").addEventListener("click", () => setMode(!registering));
 
 async function getToken() {
-  // Neon Auth exposes the Data API JWT on neon.auth.getJWTToken().
+  // Neon Auth returns the Data API JWT through auth.token().
+  if (typeof neon.auth?.token === "function") {
+    const result = await neon.auth.token();
+    const token = result?.data?.token || result?.token;
+    if (token) return token;
+  }
+  // Compatibility with SDK builds exposing getJWTToken().
   // Do not use the opaque Better Auth session cookie as a bearer token.
   if (typeof neon.auth?.getJWTToken === "function") {
     const token = await neon.auth.getJWTToken();
