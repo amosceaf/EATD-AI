@@ -32,3 +32,5 @@ body.theme-dark .eyebrow,body.theme-dark .overline{color:#d1c6ff}body.theme-dark
 body.theme-dark .welcome{background:linear-gradient(115deg,#30284f,#253754,#1e4a45)}
 body.theme-dark .welcome h1,body.theme-dark .welcome-copy>p,body.theme-dark .welcome-meta{color:#fff}
 @media(max-width:650px){.overview-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{position:sticky;top:0;z-index:20;flex-direction:row;overflow-x:auto;overflow-y:hidden}.side-item{font-size:11px;gap:7px;padding:10px 9px;white-space:nowrap}.side-icon{font-size:16px}.brand{margin-right:8px}.resource-preview-panel{padding:8px}.preview-frame{height:65vh}}
+
+body.theme-dark .breadcrumb,body.theme-dark .breadcrumb b,body.theme-dark .profile-text b{color:#f3f4ff}body.theme-dark .breadcrumb span,body.theme-dark .profile-text small{color:#c0c5d9}body.theme-dark .topbar{border-color:#3b3e55}body.theme-dark .avatar{color:#fff}
