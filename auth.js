@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@neondatabase/neon-js";
+import { createClient } from "https://esm.sh/@neon/neon-js";
 
 const AUTH_URL = "https://ep-dry-leaf-bhl34k4z.neonauth.c-10.eu-central-1.aws.neon.tech/eatd_ai/auth";
 const DATA_URL = "https://ep-dry-leaf-bhl34k4z.apirest.c-10.eu-central-1.aws.neon.tech/eatd_ai/rest/v1";
@@ -6,14 +6,14 @@ const neon = createClient({ auth: { url: AUTH_URL }, dataApi: { url: DATA_URL } 
 
 const style = document.createElement("style");
 style.textContent = `
-#eatd-auth-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:rgba(10,18,38,.78);backdrop-filter:blur(12px)}
-#eatd-auth-card{width:min(100%,460px);background:#fff;color:#17233b;border-radius:24px;padding:30px;box-shadow:0 24px 90px #0005;font-family:inherit}
+#eatd-auth-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;overflow-y:auto;background:rgba(10,18,38,.78);backdrop-filter:blur(12px)}
+#eatd-auth-card{width:min(100%,460px);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;color:#17233b;border-radius:24px;padding:30px;box-shadow:0 24px 90px #0005;font-family:inherit}
 #eatd-auth-card h2{font-size:26px;margin:0 0 8px;color:#18243b}#eatd-auth-card p{color:#667085;line-height:1.55}
 #eatd-auth-card label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
 #eatd-auth-card input{width:100%;box-sizing:border-box;border:1px solid #d8deea;border-radius:11px;padding:13px;font:inherit;background:#fff;color:#17233b}
 #eatd-auth-card button{border:0;border-radius:11px;padding:13px 16px;font-weight:700;cursor:pointer}
 #eatd-auth-submit{width:100%;margin-top:18px;background:#243d70;color:#fff}
-#eatd-auth-toggle{background:transparent;color:#294b83;margin-top:8px}
+#eatd-auth-toggle{display:block;width:100%;background:#f5f7fc;color:#294b83;border:1px solid #d9e2f2!important;margin:12px 0 8px;padding:12px 16px}
 #eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}\n#eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#eatd-auth-fields[hidden]{display:none}
 #eatd-auth-brand{font-weight:800;letter-spacing:.08em;color:#304f8d;margin-bottom:15px}
 #eatd-logout{border:1px solid #d8deea;background:#fff;color:#243d70;border-radius:9px;padding:8px 12px;margin-left:10px;cursor:pointer}
@@ -61,7 +61,7 @@ const setMode = (signup) => {
   $("eatd-password").autocomplete = signup ? "new-password" : "current-password";
   message("");
 };
-$("eatd-auth-toggle").addEventListener("click", () => setMode(!registering));
+// Keep the account-creation action immediately visible, above the form.\nconst authToggle = $("eatd-auth-toggle");\nconst authForm = $("eatd-auth-form");\nif (authToggle && authForm) authForm.parentNode.insertBefore(authToggle, authForm);\nauthToggle.addEventListener("click", () => setMode(!registering));
 
 async function getToken() {
   // Neon Auth returns the Data API JWT through auth.token().
@@ -164,33 +164,48 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
   submit.disabled = true;
   submit.textContent = registering ? "Création du compte…" : "Connexion…";
   message("");
+  let stage = registering ? "Inscription" : "Connexion";
   try {
     if (!email.includes("uvci")) throw new Error("Utilisez votre adresse e-mail étudiante UVCI.");
     let user = null;
+    let authResult = null;
     if (registering) {
       const first = $("eatd-first").value.trim();
       const last = $("eatd-last").value.trim();
       if (!first || !last) throw new Error("Saisissez votre prénom et votre nom.");
-      const result = await neon.auth.signUp.email({ email, password, name: first + " " + last });
-      if (result?.error) throw new Error(result.error.message || "Inscription impossible.");
-      user = result?.data?.user || result?.user;
+      if (password.length < 8) throw new Error("Le mot de passe doit contenir au moins 8 caractères.");
+      stage = "Inscription";
+      authResult = await neon.auth.signUp.email({ email, password, name: first + " " + last });
+      user = authResult?.data?.user || authResult?.user || null;
       sessionStorage.setItem("eatd_pending_profile", JSON.stringify({ first_name: first, last_name: last, name: first + " " + last }));
     } else {
-      const result = await neon.auth.signIn.email({ email, password });
-      if (result?.error) throw new Error(result.error.message || "Identifiants incorrects.");
-      user = result?.data?.user || result?.user;
+      stage = "Connexion";
+      authResult = await neon.auth.signIn.email({ email, password });
+      user = authResult?.data?.user || authResult?.user || null;
     }
+    let session = authResult?.data?.session || authResult?.session || null;
+    stage = "Vérification de la session";
     const sessionResult = await neon.auth.getSession();
-    user = sessionResult?.data?.user || sessionResult?.user || sessionResult?.data?.session?.user || user;
+    session = sessionResult?.data?.session || sessionResult?.session || session;
+    user = sessionResult?.data?.user || sessionResult?.user || session?.user || user;
+    // Some Auth configurations create the account but do not return a session on signup.
+    if (registering && user?.id && !session) {
+      stage = "Ouverture de session après inscription";
+      const signInResult = await neon.auth.signIn.email({ email, password });
+      user = signInResult?.data?.user || signInResult?.user || user;
+      session = signInResult?.data?.session || signInResult?.session || session;
+    }
     if (!user?.id) throw new Error(registering
-      ? "Compte créé, mais la session n’a pas été ouverte. Réessayez de vous connecter."
-      : "Connexion reçue, mais la session n’a pas pu être confirmée. Vérifiez vos identifiants.");
+      ? "Le compte n’a pas été confirmé par le service d’authentification. Réessayez."
+      : "La connexion n’a pas été confirmée. Vérifiez vos identifiants.");
     const pending = JSON.parse(sessionStorage.getItem("eatd_pending_profile") || "null");
+    stage = "Chargement du profil étudiant";
     const profile = await establishProfile(user, pending);
     sessionStorage.removeItem("eatd_pending_profile");
     revealApp(user, profile);
   } catch (error) {
-    message(error.message || "Une erreur est survenue.");
+    const detail = error?.message || error?.error?.message || "Erreur inconnue.";
+    message(stage + " : " + detail);
   } finally {
     submit.disabled = false;
     submit.textContent = registering ? "Créer mon compte" : "Se connecter";
