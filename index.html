@@ -15,16 +15,17 @@
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark">E<span>.</span></div>
+      <div class="brand-mark" aria-label="Robot EATD AI"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v6M20 5h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="8" y="12" width="32" height="27" rx="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 23h.5M32.5 23h.5M18 31c3.5 3 8.5 3 12 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M4 23v7M44 23v7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
       <div><strong>EATD AI</strong><small>ESPACE ÉTUDIANT</small></div>
     </div>
-    <div class="university"><span class="university-seal">U</span><div><b>Université Virtuelle</b><small>de Côte d'Ivoire</small></div></div>
+    <div class="university"><div class="uvci-wordmark" aria-label="UVCI"><span>U</span><span>V</span><span>C</span><span>I</span></div><div><b>Université Virtuelle</b><small>de Côte d'Ivoire</small></div></div>
     <div class="side-label">ESPACE DE TRAVAIL</div>
-    <div class="side-item selected"><span class="side-icon">⌂</span>Vue d'ensemble</div>
-    <div class="side-item"><span class="side-icon">▦</span>Mes ECUE</div>
-    <div class="side-item"><span class="side-icon">▤</span>Mes ressources</div>
-    <div class="side-item"><span class="side-icon">✎</span>Révisions</div>
-    <div class="side-item"><span class="side-icon">◉</span>Mon parcours</div>
+    <button class="side-item selected" data-nav="overview"><span class="side-icon">⌂</span>Vue d'ensemble</button>
+    <button class="side-item" data-nav="courses"><span class="side-icon">▦</span>Mes ECUE</button>
+    <button class="side-item" data-nav="resources"><span class="side-icon">▤</span>Mes ressources</button>
+    <button class="side-item" data-nav="revision"><span class="side-icon">✎</span>Révisions</button>
+    <button class="side-item" data-nav="journey"><span class="side-icon">◉</span>Mon parcours</button>
+    <button class="side-item" data-nav="settings"><span class="side-icon">⚙</span>Paramètres</button>
     <div class="side-bottom">
       <div class="quote-mark">“</div>
       <p>La connaissance prend de la valeur lorsqu'on la transforme en compétence.</p>
@@ -35,11 +36,11 @@
   <main class="main">
     <header class="topbar">
       <div class="breadcrumb">EATD AI <span>/</span> <b>Vue d'ensemble</b></div>
-      <div class="top-profile"><div class="avatar">É</div><div><b>Espace étudiant</b><small>Licence 1 · EATD</small></div></div>
+      <div class="top-profile"><button class="profile-trigger" id="profileTrigger" type="button" aria-label="Modifier la photo de profil"><img id="profileImage" alt="" hidden><span class="avatar" id="profileInitial">ET</span></button><div class="profile-text"><b id="profileName">Espace étudiant</b><small>Licence 1 · EATD</small></div><input id="photoInput" type="file" accept="image/*" hidden></div>
     </header>
 
     <div class="page">
-      <section class="welcome">
+      <section class="welcome" id="overview">
         <div class="welcome-copy">
           <div class="overline"><span></span> VOTRE ESPACE D'APPRENTISSAGE</div>
           <h1>Chaque jour est une<br><em>occasion de progresser.</em></h1>
@@ -54,7 +55,7 @@
         </div>
       </section>
 
-      <section class="overview">
+      <section class="overview" id="journey">
         <div class="section-intro"><div><div class="eyebrow">VOTRE PARCOURS</div><h2>Vue d'ensemble</h2></div><p>Un aperçu simple de votre évolution académique.</p></div>
         <div class="overview-grid">
           <article class="overview-card overall-card">
@@ -72,7 +73,7 @@
         </div>
       </section>
 
-      <section class="courses-section">
+      <section class="courses-section" id="courses">
         <div class="section-intro"><div><div class="eyebrow">VOS ENSEIGNEMENTS</div><h2>Mes ECUE</h2></div><p>Suivez votre avancement dans chaque unité.</p></div>
         <div class="course-grid" id="courseGrid">
           <article class="course-card"><div class="course-top"><span class="course-symbol blue-bg">⌘</span><span class="course-index">01</span></div><h3>Algorithme et programmation 1</h3><p>Logique, résolution de problèmes et bases de programmation.</p><div class="course-progress-label"><span>Ma progression</span><b data-value-for="algo">0%</b></div><div class="progress-track course-track" data-progress="algo" role="slider" tabindex="0" aria-label="Progression Algorithme et programmation 1" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill"></div></div></article>
@@ -89,16 +90,16 @@
         <p class="progress-hint">Pour actualiser une progression, cliquez sur sa barre ou utilisez les flèches du clavier. Chaque clic ajoute 10 points ; un clic droit la diminue.</p>
       </section>
 
-      <section class="bottom-grid">
+      <section class="bottom-grid" id="resources">
         <article class="note-card">
           <div class="note-icon">✦</div><div><div class="eyebrow">UN PAS À LA FOIS</div><h3>La régularité construit la réussite.</h3><p>Avancez progressivement, consolidez vos acquis et prenez le temps de comprendre chaque notion.</p></div>
         </article>
-        <article class="resource-card"><div class="eyebrow">VOS OUTILS</div><h3>Un espace organisé pour apprendre.</h3><div class="resource-list"><div><span>▤</span>Supports de cours</div><div><span>✎</span>Fiches de révision</div><div><span>⌂</span>Ressources personnelles</div></div></article>
+        <article class="resource-card" id="revision"><div class="eyebrow">VOS OUTILS</div><h3>Un espace organisé pour apprendre.</h3><div class="resource-list"><div><span>▤</span>Supports de cours</div><div><span>✎</span>Fiches de révision</div><div><span>⌂</span>Ressources personnelles</div></div></article>
       </section>
       <footer><span>EATD AI · UVCI</span><span>Apprendre · Comprendre · Progresser</span></footer>
     </div>
   </main>
 </div>
-<script src="./script.js"></script>
+<div class="modal-backdrop" id="modalBackdrop" hidden><section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" type="button">×</button><div class="eyebrow">ESPACE PERSONNEL</div><h2 id="modalTitle">Paramètres</h2><div class="settings-group"><h3>Apparence</h3><p>Choisissez l’ambiance de votre espace.</p><div class="theme-options"><button data-theme-choice="default" type="button">Vif & équilibré</button><button data-theme-choice="violet" type="button">Violet</button><button data-theme-choice="sunset" type="button">Corail</button><button data-theme-choice="dark" type="button">Sombre</button></div></div><div class="settings-group"><h3>Profil étudiant</h3><p>Personnalisez votre nom et votre photo.</p><label class="field-label" for="nameInput">Nom affiché</label><input id="nameInput" class="settings-input" maxlength="40" placeholder="Votre nom"><button class="primary-action" id="saveName" type="button">Enregistrer le nom</button><button class="secondary-action" id="changePhoto" type="button">Choisir une photo</button></div><div class="settings-group"><h3>Progression</h3><p>Vos données sont enregistrées sur cet appareil.</p><button class="secondary-action" id="resetProgress" type="button">Réinitialiser mes progressions</button></div></section></div><div class="toast" id="toast" role="status" aria-live="polite"></div><script src="./script.js"></script>
 </body>
 </html>
