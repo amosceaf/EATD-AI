@@ -254,3 +254,13 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
   footer{gap:8px;flex-wrap:wrap;padding:14px}
 }
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+
+/* EATD AI — authentification institutionnelle par code e-mail */
+.eatd-auth-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 15% 15%,#e8e7ff 0,transparent 35%),linear-gradient(135deg,#f4f6fc,#e9f0fb)}
+.eatd-auth-card{width:min(100%,460px);padding:36px;background:#fff;border:1px solid #e7eaf2;border-radius:22px;box-shadow:0 24px 80px rgba(27,39,75,.13)}
+.eatd-auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.eatd-auth-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#7960d4,#37b7c2);color:#fff;font:800 24px Manrope}.eatd-auth-brand b{display:block;font:800 18px Manrope;color:#263047}.eatd-auth-brand i{font-style:normal;color:#7658d4}.eatd-auth-brand small{display:block;margin-top:3px;color:#8b93a4;font-size:9px;letter-spacing:1.3px;font-weight:800}
+.eatd-auth-university{font-size:9px;font-weight:800;letter-spacing:1.3px;color:#7862b9}.eatd-auth-card h1{font:800 26px/1.2 Manrope;color:#273249;margin:12px 0 9px}.eatd-auth-intro{font-size:13px;line-height:1.7;color:#707b90;margin:0 0 22px}
+.eatd-auth-card form{display:grid;gap:10px}.eatd-auth-card label{font-size:11px;font-weight:800;color:#39445b}.eatd-auth-card input{width:100%;min-width:0;height:48px;padding:0 14px;border:1px solid #dfe3ed;border-radius:11px;background:#fbfcff;color:#263047;font:500 14px "DM Sans",sans-serif;outline:none}.eatd-auth-card input:focus{border-color:#8970dc;box-shadow:0 0 0 3px #8970dc20}.eatd-auth-card form>button{height:48px;border:0;border-radius:11px;background:#6654b6;color:#fff;font-size:12px;font-weight:800;cursor:pointer}.eatd-auth-card form>button:disabled{opacity:.6;cursor:wait}.eatd-auth-card .eatd-auth-back{height:auto;padding:9px;background:transparent;color:#6957ad}.eatd-auth-message{min-height:20px;margin:13px 0 0;font-size:12px;line-height:1.5;color:#b34e4e}.eatd-auth-message.success{color:#218568}.eatd-auth-foot{margin-top:18px;padding-top:15px;border-top:1px solid #edf0f5;color:#8790a2;font-size:10px;line-height:1.6}.eatd-auth-foot b{color:#596486}
+.eatd-signout{border:1px solid #e3e5ed;border-radius:9px;background:#fff;padding:9px 12px;color:#5d578c;font-size:10px;font-weight:800;cursor:pointer}
+@media(max-width:650px){.eatd-auth-gate{padding:14px}.eatd-auth-card{padding:25px 20px;border-radius:18px}.eatd-auth-card h1{font-size:23px}.eatd-auth-intro{font-size:12px}.eatd-signout{padding:8px;font-size:9px}}
