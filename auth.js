@@ -15,7 +15,7 @@ style.textContent = `
 #eatd-auth-submit{width:100%;margin-top:18px;background:#243d70;color:#fff}
 #eatd-auth-toggle{background:transparent;color:#294b83;margin-top:8px}
 #eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}
-#eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#eatd-auth-fields[hidden]{display:none}
 #eatd-auth-brand{font-weight:800;letter-spacing:.08em;color:#304f8d;margin-bottom:15px}
 #eatd-logout{border:1px solid #d8deea;background:#fff;color:#243d70;border-radius:9px;padding:8px 12px;margin-left:10px;cursor:pointer}
 `;
