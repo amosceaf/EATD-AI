@@ -149,7 +149,7 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
   try {
     if (otpPending) {
       const otp = $("eatd-otp").value.trim();
-      if (!/^\\d{6}$/.test(otp)) throw new Error("Saisissez le code à 6 chiffres reçu par e-mail.");
+      if (!/^\d{6}$/.test(otp)) throw new Error("Saisissez le code à 6 chiffres reçu par e-mail.");
       const verified = await neon.auth.emailOtp.verifyEmail({ email: pendingEmail, otp });
       if (verified?.error) throw new Error(verified.error.message || "Code incorrect ou expiré.");
       let sessionResult = await neon.auth.getSession();
