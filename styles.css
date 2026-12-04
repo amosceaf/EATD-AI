@@ -266,3 +266,5 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 @media(max-width:650px){.eatd-auth-gate{padding:14px}.eatd-auth-card{padding:25px 20px;border-radius:18px}.eatd-auth-card h1{font-size:23px}.eatd-auth-intro{font-size:12px}.eatd-signout{padding:8px;font-size:9px}}
 
 .eatd-auth-gate[hidden]{display:none!important}
+
+.eatd-auth-card form[hidden]{display:none!important}
