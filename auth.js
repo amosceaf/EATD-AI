@@ -37,7 +37,7 @@ if (!gate.isConnected) gate.innerHTML = `
     <input id="eatd-email" type="email" autocomplete="username" required placeholder="votre.adresse@...">
     <label for="eatd-password">Mot de passe</label>
     <input id="eatd-password" type="password" autocomplete="current-password" required minlength="8" placeholder="8 caractères minimum">
-    <div id="eatd-otp-wrap" hidden><label for="eatd-otp">Code de vérification reçu par e-mail</label><input id="eatd-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>\n    <p id="eatd-auth-message"></p>
+    <p id="eatd-auth-message"></p>
     <button id="eatd-auth-submit" type="submit">Se connecter</button>
   </form>
   <button id="eatd-auth-toggle" type="button">Créer un compte étudiant</button>
@@ -46,8 +46,6 @@ if (!gate.isConnected) gate.innerHTML = `
 if (!gate.isConnected) document.body.append(gate);
 
 let registering = false;
-let otpPending = false;
-let pendingEmail = "";
 let currentUser = null;
 let currentProfile = null;
 const $ = (id) => document.getElementById(id);
@@ -159,89 +157,38 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
   const password = $("eatd-password").value;
   const submit = $("eatd-auth-submit");
   submit.disabled = true;
-  submit.textContent = "Connexion…";
+  submit.textContent = registering ? "Création du compte…" : "Connexion…";
   message("");
   try {
-    if (otpPending) {
-      const otp = $("eatd-otp").value.trim();
-      if (!/^\d{6}$/.test(otp)) throw new Error("Saisissez le code à 6 chiffres reçu par e-mail.");
-      const verified = await neon.auth.emailOtp.verifyEmail({ email: pendingEmail, otp });
-      if (verified?.error) throw new Error(verified.error.message || "Code incorrect ou expiré.");
-      let sessionResult = await neon.auth.getSession();
-      let user = sessionResult?.data?.user || sessionResult?.user || sessionResult?.data?.session?.user || verified?.data?.user;
-      if (!user?.id) {
-        const login = await neon.auth.signIn.email({ email: pendingEmail, password });
-        if (login?.error) throw new Error(login.error.message || "Adresse vérifiée, mais connexion impossible.");
-        sessionResult = await neon.auth.getSession();
-        user = sessionResult?.data?.user || sessionResult?.user || login?.data?.user || login?.user;
-      }
-      if (!user?.id) throw new Error("Adresse vérifiée. Reconnectez-vous avec votre mot de passe.");
-      const pending = JSON.parse(sessionStorage.getItem("eatd_pending_profile") || "null");
-      const profile = await establishProfile(user, pending);
-      sessionStorage.removeItem("eatd_pending_profile");
-      revealApp(user, profile);
-      return;
-    }
+    if (!email.includes("uvci")) throw new Error("Utilisez votre adresse e-mail étudiante UVCI.");
+    let user = null;
     if (registering) {
-      if (!email.includes("uvci")) throw new Error("L’adresse doit être une adresse étudiante contenant « uvci ». Le domaine officiel exact reste à confirmer.");
       const first = $("eatd-first").value.trim();
       const last = $("eatd-last").value.trim();
       if (!first || !last) throw new Error("Saisissez votre prénom et votre nom.");
-      pendingEmail = email;
-      sessionStorage.setItem("eatd_pending_profile", JSON.stringify({ first_name: first, last_name: last, name: first + " " + last }));
       const result = await neon.auth.signUp.email({ email, password, name: first + " " + last });
       if (result?.error) throw new Error(result.error.message || "Inscription impossible.");
-      const user = result?.data?.user || result?.user;
-      if (user?.id) {
-        try {
-          const profile = await establishProfile(user, { first_name: first, last_name: last });
-          revealApp(user, profile);
-          return;
-        } catch { /* Verification is required before a session can be established. */ }
-      }
-      otpPending = true;
-      $("eatd-otp-wrap").hidden = false;
-      $("eatd-email").disabled = true;
-      $("eatd-password").disabled = true;
-      $("eatd-auth-title").textContent = "Vérifiez votre adresse e-mail";
-      $("eatd-auth-intro").textContent = "Un code à 6 chiffres vient d’être envoyé. Saisissez-le pour activer votre compte étudiant.";
-      submit.textContent = "Vérifier le code";
-      message("Consultez votre boîte de réception et vos courriers indésirables.", false);
+      user = result?.data?.user || result?.user;
+      sessionStorage.setItem("eatd_pending_profile", JSON.stringify({ first_name: first, last_name: last, name: first + " " + last }));
     } else {
-      if (!email.includes("uvci")) throw new Error("Utilisez votre adresse e-mail étudiante UVCI.");
-      let result;
-      try {
-        result = await neon.auth.signIn.email({ email, password });
-        if (result?.error) throw new Error(result.error.message || "Identifiants incorrects.");
-      } catch (signInError) {
-        const reason = signInError?.message || "";
-        if (!/email.*not verified|email.*is not verified|email verification required|verification required/i.test(reason)) throw signInError;
-        await neon.auth.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
-        pendingEmail = email;
-        otpPending = true;
-        $("eatd-otp-wrap").hidden = false;
-        $("eatd-email").disabled = true;
-        $("eatd-password").disabled = true;
-        $("eatd-auth-title").textContent = "Vérifiez votre adresse e-mail";
-        $("eatd-auth-intro").textContent = "Votre compte existe mais l’adresse n’est pas encore vérifiée. Saisissez le nouveau code envoyé par e-mail.";
-        submit.textContent = "Vérifier le code";
-        message("Un nouveau code vient d’être envoyé. Consultez votre boîte mail.", false);
-        return;
-      }
-      const sessionResult = await neon.auth.getSession();
-      const user = sessionResult?.data?.user || sessionResult?.user || sessionResult?.data?.session?.user || result?.data?.user || result?.user;
-      if (!user?.id) throw new Error("Connexion reçue, mais la session n’a pas pu être confirmée. Vérifiez votre e-mail.");
-      const pending = JSON.parse(sessionStorage.getItem("eatd_pending_profile") || "null");
-      const profile = await establishProfile(user, pending);
-      sessionStorage.removeItem("eatd_pending_profile");
-      revealApp(user, profile);
+      const result = await neon.auth.signIn.email({ email, password });
+      if (result?.error) throw new Error(result.error.message || "Identifiants incorrects.");
+      user = result?.data?.user || result?.user;
     }
+    const sessionResult = await neon.auth.getSession();
+    user = sessionResult?.data?.user || sessionResult?.user || sessionResult?.data?.session?.user || user;
+    if (!user?.id) throw new Error(registering
+      ? "Compte créé, mais la session n’a pas été ouverte. Réessayez de vous connecter."
+      : "Connexion reçue, mais la session n’a pas pu être confirmée. Vérifiez vos identifiants.");
+    const pending = JSON.parse(sessionStorage.getItem("eatd_pending_profile") || "null");
+    const profile = await establishProfile(user, pending);
+    sessionStorage.removeItem("eatd_pending_profile");
+    revealApp(user, profile);
   } catch (error) {
     message(error.message || "Une erreur est survenue.");
   } finally {
     submit.disabled = false;
-    if (!otpPending) submit.textContent = registering ? "Créer mon compte" : "Se connecter";
-    else submit.textContent = "Vérifier le code";
+    submit.textContent = registering ? "Créer mon compte" : "Se connecter";
   }
 });
 restoreSession();
