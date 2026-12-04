@@ -67,9 +67,13 @@ const setMode = (signup) => {
 $("eatd-auth-toggle").addEventListener("click", () => setMode(!registering));
 
 async function getToken() {
-  if (typeof neon.auth.getJWTToken === "function") return await neon.auth.getJWTToken();
-  const session = await neon.auth.getSession();
-  return session?.data?.session?.access_token || session?.session?.access_token || null;
+  // Neon exposes the RLS JWT on the top-level client, not on neon.auth.
+  // The session.token returned by Better Auth is an opaque cookie token, not a Data API JWT.
+  if (typeof neon.getJWTToken === "function") {
+    const token = await neon.getJWTToken();
+    if (token) return token;
+  }
+  return null;
 }
 async function dataRequest(table, query = "", options = {}) {
   const token = await getToken();
@@ -86,7 +90,10 @@ async function dataRequest(table, query = "", options = {}) {
   const raw = await response.text();
   let data = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
-  if (!response.ok) throw new Error(data?.message || data?.hint || data?.details || ("Erreur de base de données (" + response.status + ")"));
+  if (!response.ok) {
+    const detail = data?.message || data?.hint || data?.details || (typeof data === "string" ? data : "Réponse sans détail");
+    throw new Error("Data API " + response.status + " — " + detail);
+  }
   return data;
 }
 window.eatdDataRequest = dataRequest;
