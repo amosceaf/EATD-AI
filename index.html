@@ -1,2 +1,21 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#102b50"/><meta name="description" content="EATD AI — votre allié pour une formation d’excellence."/><title>EATD AI — Espace étudiant</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b50"><meta name="description" content="EATD AI — votre allié pour une formation d'excellence à l'UVCI.">
+<title>EATD AI — Espace étudiant UVCI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css"></head><body>
+<div class="app"><aside class="sidebar" id="sidebar">
+<a class="brand" href="#"><b>E</b><span><strong>EATD AI</strong><small>UVCI · Espace étudiant</small></span></a>
+<label class="nav-label">ESPACE DE TRAVAIL</label>
+<nav><button class="nav active" data-section="Accueil">⌂　Accueil</button><button class="nav" data-section="Mes ECUE">▦　Mes ECUE</button><button class="nav" data-section="Mes documents">▤　Mes documents</button><button class="nav" data-section="Révisions">✎　Révisions</button><button class="nav" data-section="Forum">◎　Forum</button></nav>
+<div class="side-bottom"><div class="hint"><b>✦ Un pas après l'autre.</b><p>Comprends tes cours et progresse à ton rythme.</p></div><button class="nav" data-section="Paramètres">⚙　Paramètres</button><div class="profile"><span>É</span><div><b>Espace étudiant</b><small>Compte de démonstration</small></div></div></div></aside>
+<main><header><button class="mobile" id="mobile">☰</button><div>EATD AI <i>/</i> <b id="sectionName">Accueil</b></div><div class="right"><span class="dot"></span> Espace de démonstration <button id="theme" title="Changer le thème">◐</button></div></header>
+<div class="content"><div class="welcome"><div><small>TON ESPACE D'APPRENTISSAGE</small><h1>Bonjour et bienvenue<span>.</span></h1><p>Un espace pour mieux comprendre tes cours, organiser tes révisions et avancer sereinement.</p></div><aside>✦　Ton apprentissage, à ton rythme</aside></div>
+<section class="hero"><div class="hero-text"><small>✦　APPRENDRE AUTREMENT</small><h2>Apprendre autrement.<br><em>Réussir durablement.</em></h2><p>Retrouve tes ECUE, explore tes ressources et bénéficie progressivement d'un accompagnement pédagogique intelligent.</p><button id="start">Découvrir mes ECUE　↗</button></div><div class="orb"><span>E</span><small>AI</small></div><div class="signature">EATD AI — votre allié pour une formation d'excellence</div></section>
+<section class="progress"><b>↗</b><div><strong>Votre progression globale</strong><small>Ton parcours prendra forme au fur et à mesure de tes apprentissages.</small></div><span>À commencer</span></section>
+<section class="heading" id="courses"><div><small>TON PARCOURS UNIVERSITAIRE</small><h2>Mes ECUE</h2><p>Choisis un cours pour accéder à son espace d'apprentissage.</p></div><label>⌕ <input id="search" placeholder="Rechercher un ECUE..." type="search"></label></section>
+<section class="grid" id="grid"></section><p class="empty" id="empty" hidden>Aucun ECUE ne correspond à ta recherche.</p>
+<section class="forum"><div><b>✧　Tu as une question sur ton apprentissage ?</b><p>Retrouve les espaces d'entraide et les ressources au même endroit.</p></div><button data-section="Forum">Accéder au forum　→</button></section>
+<footer><span>© 2026 EATD AI · UVCI</span><span>Apprendre autrement · Comprendre profondément · Réussir durablement</span></footer></div></main></div><div class="toast" id="toast"></div><script src="./script.js"></script></body></html>
