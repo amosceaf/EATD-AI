@@ -61,7 +61,9 @@ const setMode = (signup) => {
   $("eatd-password").autocomplete = signup ? "new-password" : "current-password";
   message("");
 };
-// Keep the account-creation action immediately visible, above the form.\nconst authToggle = $("eatd-auth-toggle");\nconst authForm = $("eatd-auth-form");\nif (authToggle && authForm) authForm.parentNode.insertBefore(authToggle, authForm);\nauthToggle.addEventListener("click", () => setMode(!registering));
+const authToggle = $("eatd-auth-toggle");
+const authForm = $("eatd-auth-form");
+authToggle?.addEventListener("click", () => setMode(!registering));
 
 async function getToken() {
   // Neon Auth returns the Data API JWT through auth.token().
