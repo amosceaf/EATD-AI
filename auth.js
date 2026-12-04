@@ -67,10 +67,16 @@ const setMode = (signup) => {
 $("eatd-auth-toggle").addEventListener("click", () => setMode(!registering));
 
 async function getToken() {
-  // Neon exposes the RLS JWT on the top-level client, not on neon.auth.
-  // The session.token returned by Better Auth is an opaque cookie token, not a Data API JWT.
-  if (typeof neon.getJWTToken === "function") {
-    const token = await neon.getJWTToken();
+  // Neon Auth exposes the Data API JWT on neon.auth.getJWTToken().
+  // Do not use the opaque Better Auth session cookie as a bearer token.
+  if (typeof neon.auth?.getJWTToken === "function") {
+    const token = await neon.auth.getJWTToken();
+    if (token) return token;
+  }
+  // Compatibility fallback: Managed Better Auth includes the JWT in the session.
+  if (typeof neon.auth?.getSession === "function") {
+    const result = await neon.auth.getSession();
+    const token = result?.data?.session?.access_token || result?.session?.access_token;
     if (token) return token;
   }
   return null;
