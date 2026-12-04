@@ -79,8 +79,10 @@ async function dataRequest(table, query = "", options = {}) {
   let data = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
   if (!response.ok) {
-    const detail = data?.message || data?.hint || data?.details || (typeof data === "string" ? data : "Réponse sans détail");
-    throw new Error("Erreur du profil (" + response.status + ") : " + detail + " · URL : " + DATA_URL + "/" + table);
+    const code = data?.code ? " [" + data.code + "]" : "";
+    const detail = data?.message || data?.error_description || data?.error || data?.hint || data?.details || (typeof data === "string" ? data : JSON.stringify(data));
+    const requestUrl = DATA_URL + "/" + table + query;
+    throw new Error("Erreur du profil HTTP " + response.status + code + " : " + detail + " · Requête : " + requestUrl);
   }
   return data;
 }
