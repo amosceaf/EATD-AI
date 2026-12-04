@@ -194,8 +194,25 @@ $("eatd-auth-form").addEventListener("submit", async (event) => {
       message("Consultez votre boîte de réception et vos courriers indésirables.", false);
     } else {
       if (!email.includes("uvci")) throw new Error("Utilisez votre adresse e-mail étudiante UVCI.");
-      const result = await neon.auth.signIn.email({ email, password });
-      if (result?.error) throw new Error(result.error.message || "Identifiants incorrects.");
+      let result;
+      try {
+        result = await neon.auth.signIn.email({ email, password });
+        if (result?.error) throw new Error(result.error.message || "Identifiants incorrects.");
+      } catch (signInError) {
+        const reason = signInError?.message || "";
+        if (!/email.*not verified|email.*is not verified/i.test(reason)) throw signInError;
+        await neon.auth.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+        pendingEmail = email;
+        otpPending = true;
+        $("eatd-otp-wrap").hidden = false;
+        $("eatd-email").disabled = true;
+        $("eatd-password").disabled = true;
+        $("eatd-auth-title").textContent = "Vérifiez votre adresse e-mail";
+        $("eatd-auth-intro").textContent = "Votre compte existe mais l’adresse n’est pas encore vérifiée. Saisissez le nouveau code envoyé par e-mail.";
+        submit.textContent = "Vérifier le code";
+        message("Un nouveau code vient d’être envoyé. Consultez votre boîte mail.", false);
+        return;
+      }
       const sessionResult = await neon.auth.getSession();
       const user = sessionResult?.data?.user || sessionResult?.user || sessionResult?.data?.session?.user || result?.data?.user || result?.user;
       if (!user?.id) throw new Error("Connexion reçue, mais la session n’a pas pu être confirmée. Vérifiez votre e-mail.");
