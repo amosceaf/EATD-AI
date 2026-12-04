@@ -21,9 +21,9 @@ style.textContent = `
 `;
 document.head.append(style);
 
-const gate = document.createElement("div");
+const gate = document.getElementById("eatd-auth-gate") || document.createElement("div");
 gate.id = "eatd-auth-gate";
-gate.innerHTML = `
+if (!gate.isConnected) gate.innerHTML = `
 <section id="eatd-auth-card" aria-live="polite">
   <div id="eatd-auth-brand">EATD AI · UVCI</div>
   <h2 id="eatd-auth-title">Bienvenue sur EATD AI</h2>
@@ -43,7 +43,7 @@ gate.innerHTML = `
   <button id="eatd-auth-toggle" type="button">Créer un compte étudiant</button>
   <p style="font-size:11px;margin:14px 0 0">Les cours et ressources de démonstration ne remplacent pas les supports officiels de l’UVCI.</p>
 </section>`;
-document.body.append(gate);
+if (!gate.isConnected) document.body.append(gate);
 
 let registering = false;
 let currentUser = null;
