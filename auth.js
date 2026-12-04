@@ -46,6 +46,8 @@ if (!gate.isConnected) gate.innerHTML = `
 if (!gate.isConnected) document.body.append(gate);
 
 let registering = false;
+let otpPending = false;
+let pendingEmail = "";
 let currentUser = null;
 let currentProfile = null;
 const $ = (id) => document.getElementById(id);
