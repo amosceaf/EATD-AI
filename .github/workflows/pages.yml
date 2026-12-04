@@ -1,4 +1,5 @@
 name: Deploy EATD AI to GitHub Pages
+# A fresh workflow run avoids duplicate artifacts from a rerun.
 on:
   push:
     branches: [main]
