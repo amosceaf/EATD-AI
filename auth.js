@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@neon/neon-js";
+import { createClient } from "https://esm.sh/@neondatabase/neon-js";
 
 const AUTH_URL = "https://ep-dry-leaf-bhl34k4z.neonauth.c-10.eu-central-1.aws.neon.tech/eatd_ai/auth";
 const DATA_URL = "https://ep-dry-leaf-bhl34k4z.apirest.c-10.eu-central-1.aws.neon.tech/eatd_ai/rest/v1";
