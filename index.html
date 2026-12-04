@@ -8,7 +8,7 @@
 #eatd-auth-card label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
 #eatd-auth-card input{width:100%;box-sizing:border-box;border:1px solid #d8deea;border-radius:11px;padding:13px;font:inherit;background:#fff;color:#17233b}
 #eatd-auth-card button{border:0;border-radius:11px;padding:13px 16px;font-weight:700;cursor:pointer}
-#eatd-auth-actions{display:flex;gap:10px;margin-top:16px;width:100%}#eatd-auth-actions button{flex:1;min-width:0;width:auto;margin:0;padding:13px 10px;white-space:normal}
+#eatd-auth-actions{display:flex;margin-top:16px;width:100%}#eatd-auth-actions button{width:100%;margin:0;padding:13px 10px}
 #eatd-auth-submit{background:#243d70;color:#fff}
 #eatd-auth-toggle{display:block;background:#f5f7fc;color:#294b83;border:1px solid #d9e2f2;margin:0}
 #eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}
@@ -27,8 +27,8 @@
 
 <p id="eatd-auth-message"></p>
 </form>
-<div id="eatd-auth-actions"><button id="eatd-auth-toggle" type="button">Créer un compte</button><button id="eatd-auth-submit" type="submit" form="eatd-auth-form">Se connecter</button></div>
-<form id="eatd-verify-form" hidden><h2>Vérifiez votre adresse e-mail</h2><p>Un code a été envoyé à votre adresse UVCI. Saisissez-le ci-dessous pour activer votre compte.</p><label for="eatd-verify-code">Code de vérification</label><input id="eatd-verify-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Code reçu par e-mail"><p id="eatd-verify-message" aria-live="polite"></p><button id="eatd-verify-submit" type="submit" style="width:100%;margin-top:10px;background:#243d70;color:white">Vérifier mon compte</button><button id="eatd-resend-code" type="button" style="width:100%;margin-top:8px;background:#f5f7fc;color:#294b83">Renvoyer le code</button></form>
+<div id="eatd-auth-actions"><button id="eatd-auth-submit" type="submit" form="eatd-auth-form">Se connecter</button></div>
+
 <p style="font-size:11px;margin:14px 0 0">Les cours et ressources de démonstration ne remplacent pas les supports officiels de l’UVCI.</p>
 </section></div>
 <div class="layout">
