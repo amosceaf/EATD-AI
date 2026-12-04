@@ -1,6 +1,34 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18243b"><meta name="description" content="EATD AI — votre espace d'apprentissage numérique à l'UVCI."><title>EATD AI — Espace étudiant</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css"></head>
-<body><div class="layout">
+<body>
+<style>
+#eatd-auth-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:rgba(10,18,38,.82);backdrop-filter:blur(12px)}
+#eatd-auth-card{width:min(100%,460px);box-sizing:border-box;background:#fff;color:#17233b;border-radius:24px;padding:30px;box-shadow:0 24px 90px #0005;font-family:inherit}
+#eatd-auth-card h2{font-size:26px;margin:0 0 8px;color:#18243b}#eatd-auth-card p{color:#667085;line-height:1.55}
+#eatd-auth-card label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
+#eatd-auth-card input{width:100%;box-sizing:border-box;border:1px solid #d8deea;border-radius:11px;padding:13px;font:inherit;background:#fff;color:#17233b}
+#eatd-auth-card button{border:0;border-radius:11px;padding:13px 16px;font-weight:700;cursor:pointer}
+#eatd-auth-submit{width:100%;margin-top:18px;background:#243d70;color:#fff}
+#eatd-auth-toggle{background:transparent;color:#294b83;margin-top:8px}
+#eatd-auth-message{font-size:13px;min-height:20px;color:#9b3b35}
+#eatd-auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#eatd-auth-brand{font-weight:800;letter-spacing:.08em;color:#304f8d;margin-bottom:15px}
+</style>
+<div id="eatd-auth-gate">
+<section id="eatd-auth-card" aria-live="polite">
+<div id="eatd-auth-brand">EATD AI · UVCI</div>
+<h2 id="eatd-auth-title">Bienvenue sur EATD AI</h2>
+<p id="eatd-auth-intro">Connectez-vous avec votre compte étudiant pour accéder à votre espace d’apprentissage.</p>
+<form id="eatd-auth-form">
+<div id="eatd-auth-fields" hidden><div><label for="eatd-first">Prénom</label><input id="eatd-first" autocomplete="given-name"></div><div><label for="eatd-last">Nom</label><input id="eatd-last" autocomplete="family-name"></div></div>
+<label for="eatd-email">Adresse e-mail UVCI</label><input id="eatd-email" type="email" autocomplete="username" required placeholder="votre.adresse@...">
+<label for="eatd-password">Mot de passe</label><input id="eatd-password" type="password" autocomplete="current-password" required minlength="8" placeholder="8 caractères minimum">
+<p id="eatd-auth-message"></p><button id="eatd-auth-submit" type="submit">Se connecter</button>
+</form>
+<button id="eatd-auth-toggle" type="button">Créer un compte étudiant</button>
+<p style="font-size:11px;margin:14px 0 0">Les cours et ressources de démonstration ne remplacent pas les supports officiels de l’UVCI.</p>
+</section></div>
+<div class="layout">
 <aside class="sidebar"><div class="brand"><div class="brand-mark nexus-mark" aria-label="Logo futuriste EATD AI"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="nexusGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36e7ff"/><stop offset=".55" stop-color="#477bff"/><stop offset="1" stop-color="#a16bff"/></linearGradient></defs><path d="M10 34c0-12 8-21 18-21 8 0 11 8 4 16L19 43c-6 7 2 13 10 8l25-30M54 30c0 12-8 21-18 21-8 0-11-8-4-16l13-14c6-7-2-13-10-8L10 43" fill="none" stroke="url(#nexusGlow)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="28" fill="none" stroke="url(#nexusGlow)" stroke-opacity=".35" stroke-width="1.5"/></svg></div><div><strong>EATD <span>AI</span></strong><small>ESPACE ÉTUDIANT</small></div></div>
 <div class="university"><div class="uvci-wordmark"><span>U</span><span>V</span><span>C</span><span>I</span></div><div><b>Université Virtuelle</b><small>de Côte d'Ivoire</small></div></div>
 <div class="side-label">ESPACE DE TRAVAIL</div><button class="side-item selected" data-nav="overview"><span class="side-icon">⌂</span>Vue d'ensemble</button><button class="side-item" data-nav="courses"><span class="side-icon">▦</span>Mes ECUE</button><button class="side-item" data-nav="resources"><span class="side-icon">▤</span>Mes ressources</button><button class="side-item" data-nav="revision"><span class="side-icon">✎</span>Révisions</button><button class="side-item" data-nav="forum"><span class="side-icon">💬</span>Forum étudiant</button><button class="side-item" data-nav="reviews"><span class="side-icon">★</span>Avis</button><button class="side-item" data-nav="journey"><span class="side-icon">◉</span>Mon parcours</button><button class="side-item" data-nav="settings"><span class="side-icon">⚙</span>Paramètres</button>
