@@ -40,7 +40,6 @@ document.getElementById("start").addEventListener("click",()=>{sectionView("Mes 
 document.getElementById("viewAll").addEventListener("click",()=>sectionView("Mes ECUE"));
 document.getElementById("search").addEventListener("input",e=>{if(document.getElementById("sectionName").textContent!=="Accueil"&&document.getElementById("sectionName").textContent!=="Mes ECUE")sectionView("Mes ECUE");render(e.target.value);document.getElementById("empty").hidden=grid.children.length!==0});
 document.getElementById("notification").addEventListener("click",()=>{let p=document.getElementById("notificationPanel");if(p){p.remove();return}p=document.createElement("div");p.id="notificationPanel";p.className="notification-panel";p.innerHTML="<b>Notifications</b><p>Bienvenue sur votre espace EATD AI.</p><p>Les notifications de cours et de messages seront activées avec votre compte étudiant.</p>";document.querySelector(".topbar").append(p);document.getElementById("notificationCount").textContent="0"});
-document.getElementById("theme").addEventListener("click",()=>{document.body.classList.toggle("dark");localStorage.setItem("eatd_theme",document.body.classList.contains("dark")?"dark":"light")});
 document.getElementById("mobile").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.getElementById("logout").addEventListener("click",()=>notify("La connexion étudiante sera disponible après l’intégration de l’authentification."));
 if(localStorage.getItem("eatd_theme")==="dark")document.body.classList.add("dark");
