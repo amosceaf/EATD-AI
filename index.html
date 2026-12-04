@@ -23,6 +23,7 @@
 <div id="eatd-auth-fields" hidden><div><label for="eatd-first">Prénom</label><input id="eatd-first" autocomplete="given-name"></div><div><label for="eatd-last">Nom</label><input id="eatd-last" autocomplete="family-name"></div></div>
 <label for="eatd-email">Adresse e-mail UVCI</label><input id="eatd-email" type="email" autocomplete="username" required placeholder="votre.adresse@...">
 <label for="eatd-password">Mot de passe</label><input id="eatd-password" type="password" autocomplete="current-password" required minlength="8" placeholder="8 caractères minimum">
+<div id="eatd-otp-wrap" hidden><label for="eatd-otp">Code de vérification reçu par e-mail</label><input id="eatd-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
 <p id="eatd-auth-message"></p><button id="eatd-auth-submit" type="submit">Se connecter</button>
 </form>
 <button id="eatd-auth-toggle" type="button">Créer un compte étudiant</button>
