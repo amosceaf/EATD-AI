@@ -124,27 +124,26 @@ signOutButton?.addEventListener("click", async () => {
 });
 
 window.eatdGetAuthToken = async () => {
-  // Neon Auth may expose the JWT directly from /token or alongside the session.
   const isJwt = (value) => typeof value === "string" && value.split(".").length === 3;
 
-  try {
-    const result = await authClient.token();
-    if (result?.error) throw result.error;
-    const token = result?.data?.token || result?.token;
-    if (isJwt(token)) return token;
-  } catch (error) {
-    console.warn("EATD AI token endpoint:", error?.message || error);
-  }
+  // Méthode officielle Neon : récupérer le JWT avec token().
+  const tokenResult = await authClient.token();
+  if (tokenResult?.error) throw tokenResult.error;
+  const token = tokenResult?.data?.token;
+  if (isJwt(token)) return token;
 
-  // Fallback: use an access_token only when it is actually a JWT.
-  const sessionResult = await authClient.getSession();
+  // Repli également documenté par Neon : le JWT est transmis dans
+  // l'en-tête set-auth-jwt de la réponse getSession().
+  let responseJwt = "";
+  const sessionResult = await authClient.getSession({
+    fetchOptions: {
+      onSuccess: (ctx) => {
+        responseJwt = ctx.response?.headers?.get("set-auth-jwt") || "";
+      }
+    }
+  });
   if (sessionResult?.error) throw sessionResult.error;
-  const session = sessionResult?.data?.session;
-  const sessionToken = session?.access_token || session?.accessToken;
-  if (isJwt(sessionToken)) return sessionToken;
+  if (isJwt(responseJwt)) return responseJwt;
 
-  throw new Error("Votre session est active, mais Neon Auth n'a pas fourni de jeton JWT. Déconnectez-vous puis reconnectez-vous.");
+  throw new Error("Neon Auth confirme la session, mais aucune réponse JWT n'a été reçue. Détail : token() sans data.token et en-tête set-auth-jwt absent.");
 };
-
-gate.hidden = false;
-restoreSession();
