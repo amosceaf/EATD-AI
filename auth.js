@@ -124,68 +124,53 @@ signOutButton?.addEventListener("click", async () => {
 });
 
 window.eatdGetAuthToken = async () => {
-  const isJwt = (value) => typeof value === "string" && value.split(".").length === 3;
+  const isFreshJwt = (value) => {
+    if (typeof value !== "string" || value.split(".").length !== 3) return false;
+    try {
+      const part = value.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "=")));
+      return Number.isFinite(payload.exp) && payload.exp > Math.floor(Date.now() / 1000) + 30;
+    } catch { return false; }
+  };
 
-  // Priorité à la méthode officielle Neon : elle demande un JWT API,
-  // contrairement à getSession() qui peut exposer un jeton de session différent.
-  try {
-    const tokenResult = await authClient.token();
-    if (tokenResult?.error) throw tokenResult.error;
-    const token = tokenResult?.data?.token
-      || tokenResult?.data?.session?.access_token
-      || tokenResult?.data?.access_token;
-    if (isJwt(token)) return token;
-  } catch (error) {
-    console.warn("EATD AI: authClient.token() indisponible:", error);
-  }
-
-  // Fallback : certaines versions exposent le JWT dans la session.
-  try {
-    const sessionResult = await authClient.getSession();
-    if (sessionResult?.error) throw sessionResult.error;
-    const sessionToken = sessionResult?.data?.session?.access_token
-      || sessionResult?.data?.session?.token
-      || sessionResult?.data?.access_token;
-    if (isJwt(sessionToken)) return sessionToken;
-  } catch (error) {
-    console.warn("EATD AI: lecture du JWT depuis la session impossible:", error);
-  }
-
-  // Endpoint JWT Managed Auth avec transmission des cookies.
-  let tokenResponse = null;
+  // Demander d'abord un JWT neuf au endpoint Managed Auth.
+  // cache:no-store évite de réutiliser un jeton expiré conservé par le navigateur.
   try {
     const base = AUTH_URL.endsWith("/") ? AUTH_URL.slice(0, -1) : AUTH_URL;
-    tokenResponse = await fetch(`${base}/token`, {
+    const response = await fetch(`${base}/token`, {
       method: "GET",
       credentials: "include",
-      headers: { Accept: "application/json" }
+      cache: "no-store",
+      headers: { Accept: "application/json", "Cache-Control": "no-cache" }
     });
-    const payload = await tokenResponse.json().catch(() => ({}));
+    const payload = await response.json().catch(() => ({}));
     const token = payload?.token || payload?.data?.token
       || payload?.data?.session?.access_token || payload?.access_token;
-    if (tokenResponse.ok && isJwt(token)) return token;
+    if (response.ok && isFreshJwt(token)) return token;
+    console.warn("EATD AI: le endpoint /token n'a pas fourni de JWT valide.", response.status);
   } catch (error) {
     console.warn("EATD AI: endpoint /token indisponible:", error);
   }
 
-  // Dernier recours : récupérer un JWT renvoyé dans l'en-tête Neon.
-  let responseJwt = "";
+  // Secours via le SDK officiel Neon Auth.
   try {
-    const result = await authClient.getSession({
-      fetchOptions: {
-        onSuccess: (ctx) => {
-          responseJwt = ctx.response?.headers?.get("set-auth-jwt") || "";
-        }
-      }
-    });
+    const result = await authClient.token();
+    if (result?.error) throw result.error;
+    const token = result?.data?.token;
+    if (isFreshJwt(token)) return token;
+  } catch (error) {
+    console.warn("EATD AI: authClient.token() indisponible:", error);
+  }
+
+  // Dernier secours : JWT éventuellement exposé dans la session.
+  try {
+    const result = await authClient.getSession();
     if (result?.error) throw result.error;
     const token = result?.data?.session?.access_token || result?.data?.access_token;
-    if (isJwt(token)) return token;
+    if (isFreshJwt(token)) return token;
   } catch (error) {
-    console.warn("EATD AI: récupération du JWT via en-tête impossible:", error);
+    console.warn("EATD AI: lecture du JWT depuis la session impossible:", error);
   }
-  if (isJwt(responseJwt)) return responseJwt;
 
-  const status = tokenResponse?.status ? `HTTP ${tokenResponse.status}` : "réponse réseau indisponible";
-  throw new Error(`Session active, mais Neon n'a retourné aucun JWT API exploitable (${status}). Reconnectez-vous.`);
-};
+  throw new Error("Impossible d'obtenir un jeton d'accès valide. Reconnectez-vous à EATD AI puis réessayez.");
+};;
