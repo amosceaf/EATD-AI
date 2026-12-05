@@ -1,11 +1,10 @@
-// Navigation mobile EATD AI : tiroir latéral accessible
+// Menu de navigation EATD AI — tiroir repliable sur ordinateur et mobile
 (() => {
   const button = document.getElementById("mobileMenuToggle");
   const sidebar = document.getElementById("mainSidebar");
   const backdrop = document.getElementById("sidebarBackdrop");
   if (!button || !sidebar || !backdrop) return;
 
-  const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
   const closeMenu = () => {
     document.body.classList.remove("mobile-menu-open");
     button.setAttribute("aria-expanded", "false");
@@ -13,7 +12,6 @@
     backdrop.hidden = true;
   };
   const openMenu = () => {
-    if (!isMobile()) return;
     document.body.classList.add("mobile-menu-open");
     button.setAttribute("aria-expanded", "true");
     button.setAttribute("aria-label", "Fermer le menu de navigation");
@@ -27,8 +25,5 @@
   sidebar.querySelectorAll("[data-nav]").forEach(item => item.addEventListener("click", closeMenu));
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeMenu();
-  });
-  window.addEventListener("resize", () => {
-    if (!isMobile()) closeMenu();
   });
 })();
