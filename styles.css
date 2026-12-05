@@ -400,3 +400,111 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
   .page{width:100%;max-width:none}
 }
 .eatd-auth-mark svg{display:block;width:32px;height:32px}
+
+
+/* EATD AI · immersive visual layer (non-invasive, preserves existing modules) */
+:root{
+  --eatd-glow-cyan:rgba(54,190,220,.24);
+  --eatd-glow-violet:rgba(126,100,225,.20);
+  --eatd-glass:rgba(255,255,255,.78);
+  --eatd-depth:0 22px 55px rgba(34,43,92,.12);
+}
+body{
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(104,143,255,.13),transparent 34%),
+    radial-gradient(ellipse at 8% 68%,rgba(62,199,190,.10),transparent 32%),
+    linear-gradient(145deg,#f7f8ff 0%,#f1f4fc 52%,#f8f7ff 100%);
+  background-attachment:fixed;
+}
+.layout{isolation:isolate;position:relative}
+.layout:before{
+  content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;
+  background-image:radial-gradient(rgba(91,113,194,.17) .7px,transparent .7px);
+  background-size:23px 23px;opacity:.23;
+  mask-image:linear-gradient(90deg,transparent,#000 24%,#000 85%,transparent);
+}
+.sidebar{
+  background:linear-gradient(155deg,#171b43 0%,#25295b 54%,#123d55 100%);
+  box-shadow:14px 0 42px rgba(26,37,91,.14);
+  border-right:1px solid rgba(142,188,255,.18);
+}
+.brand-mark{animation:eatd-mark-float 6s ease-in-out infinite;box-shadow:0 0 0 1px #ffffff20,0 9px 28px #5267d866,0 0 28px #46d8e544}
+.side-item{transition:transform .28s ease,background .28s ease,box-shadow .28s ease}
+.side-item:hover{transform:translateX(5px);background:#ffffff16;box-shadow:inset 2px 0 #6ce8e1}
+.main{min-width:0}
+.topbar{
+  background:rgba(255,255,255,.70);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(114,133,190,.14);
+  box-shadow:0 8px 28px rgba(39,51,99,.045);
+}
+.page{position:relative}
+.view.active{animation:eatd-view-in .48s cubic-bezier(.2,.75,.25,1) both}
+.welcome{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(118deg,#17234e 0%,#263c78 53%,#176b7d 100%);
+  border:1px solid rgba(127,204,255,.38);
+  box-shadow:0 24px 55px rgba(33,54,119,.22),inset 0 1px rgba(255,255,255,.22);
+  transform-style:preserve-3d;
+}
+.welcome:before{
+  content:"";position:absolute;z-index:-1;width:390px;height:390px;right:-95px;top:-210px;border-radius:50%;
+  border:1px solid rgba(112,226,255,.32);
+  box-shadow:0 0 0 24px rgba(112,226,255,.045),0 0 0 55px rgba(112,226,255,.035),0 0 70px rgba(64,199,255,.2);
+  animation:eatd-orbit 24s linear infinite;
+}
+.welcome:after{
+  content:"";position:absolute;z-index:-1;left:12%;right:8%;bottom:-75px;height:130px;
+  background:linear-gradient(90deg,transparent,#57e6e0aa,#a58bff88,transparent);
+  filter:blur(36px);opacity:.7;pointer-events:none;
+}
+.welcome-copy,.welcome-art{transform:translateZ(28px)}
+.welcome h1{ text-shadow:0 5px 24px rgba(3,13,42,.24)}
+.welcome-art{filter:drop-shadow(0 18px 24px rgba(0,0,0,.20));transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s ease}
+.welcome:hover .welcome-art{transform:translate3d(-5px,-7px,38px) rotateY(-5deg) rotateX(3deg);filter:drop-shadow(0 25px 30px rgba(0,0,0,.28))}
+.overview-card,.course-card,.upload-panel,.document-panel,.noria-panel,.assignment-workspace,.quick-actions button,.tool-grid>button{
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease,filter .32s ease;
+  transform-style:preserve-3d;
+}
+.overview-card,.course-card,.upload-panel,.document-panel,.noria-panel,.assignment-workspace{
+  box-shadow:var(--eatd-depth),0 1px 0 rgba(255,255,255,.82) inset;
+  border-color:rgba(117,139,202,.20);
+}
+.overview-card:hover,.course-card:hover{
+  transform:perspective(900px) translateY(-7px) rotateX(2deg) rotateY(-1.5deg);
+  box-shadow:0 28px 55px rgba(43,57,120,.17),0 0 0 1px rgba(83,170,220,.18);
+}
+.course-card{position:relative;overflow:hidden}
+.course-card:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.38) 48%,transparent 70%);
+  transform:translateX(-110%);transition:opacity .25s ease;
+}
+.course-card:hover:before{opacity:1;animation:eatd-card-shine .8s ease}
+.course-symbol{transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s ease}
+.course-card:hover .course-symbol{transform:translateZ(22px) rotate(-7deg) scale(1.08);filter:drop-shadow(0 7px 9px rgba(75,90,170,.2))}
+.quick-actions button:hover,.tool-grid>button:hover{
+  transform:translateY(-5px) perspective(700px) rotateX(2deg);
+  box-shadow:0 18px 35px rgba(46,65,132,.15);
+}
+.noria-panel:focus-within,.upload-panel:hover,.document-panel:hover{border-color:rgba(62,177,199,.45);box-shadow:0 20px 45px rgba(48,89,148,.13),0 0 0 3px rgba(65,193,201,.07)}
+button,.side-item,.profile-trigger{ -webkit-tap-highlight-color:transparent}
+button:not(:disabled){transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+.profile-trigger{transition:transform .25s ease,box-shadow .25s ease}
+.profile-trigger:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 0 0 4px rgba(75,179,205,.14)}
+@keyframes eatd-view-in{from{opacity:0;transform:translateY(12px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes eatd-mark-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes eatd-orbit{to{transform:rotate(360deg)}}
+@keyframes eatd-card-shine{to{transform:translateX(110%)}}
+@media(max-width:650px){
+  body{background-attachment:scroll}
+  .layout:before{background-size:19px 19px;opacity:.12}
+  .sidebar{box-shadow:0 8px 28px rgba(26,37,91,.16)}
+  .welcome{box-shadow:0 15px 32px rgba(33,54,119,.18)}
+  .welcome:before{width:230px;height:230px;right:-100px;top:-105px}
+  .overview-card:hover,.course-card:hover,.quick-actions button:hover,.tool-grid>button:hover{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
