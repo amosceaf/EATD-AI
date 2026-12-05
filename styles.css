@@ -328,3 +328,6 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 .assignment-ai-review{white-space:pre-wrap;font-size:13px;line-height:1.85;color:#354056;padding:16px 2px}
 .assignment-actions button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.2)}
 #toolFeedback{white-space:pre-wrap;max-height:620px;overflow:auto;line-height:1.8}
+
+/* EATD AI — préférences vocales */
+#eatdVoiceEnabled{width:20px;height:20px;accent-color:#6654b6;cursor:pointer;flex:0 0 auto}.settings-pane#settings-voice .setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--line)}.settings-pane#settings-voice .setting-row span{display:grid;gap:5px}.settings-pane#settings-voice .setting-row small{color:var(--muted,#7b8497);font-size:11px;line-height:1.6}
