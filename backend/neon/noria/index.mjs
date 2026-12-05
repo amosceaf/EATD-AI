@@ -64,7 +64,7 @@ async function callModel(provider,messages){
     key=process.env.GROQ_API_KEY;
     if(!key) throw new Error("Le fournisseur Groq n'est pas encore configuré : le secret GROQ_API_KEY manque dans Neon.");
     url="https://api.groq.com/openai/v1/chat/completions";
-    model=process.env.GROQ_MODEL||"llama-3.3-70b-versatile";
+    model=process.env.GROQ_MODEL||"openai/gpt-oss-120b";
   } else {
     key=process.env.NEON_AI_GATEWAY_TOKEN;
     const base=(process.env.NEON_AI_GATEWAY_BASE_URL||"").replace(/\/+$/,"");
