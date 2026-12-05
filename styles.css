@@ -313,3 +313,11 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 .noria-message.assistant{display:flex;align-items:flex-start;gap:9px}
 .noria-message-avatar{flex:0 0 27px;width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#edf2fb;font-size:15px}
 .noria-message-content{white-space:pre-wrap;min-width:0}
+
+/* EATD AI — commandes vocales des assistants */
+.noria-voice-controls{display:flex;gap:9px;align-items:center;margin-top:8px}
+.noria-voice-button{border:1px solid #dce3ef;border-radius:10px;background:#fff;color:#263e69;padding:8px 12px;font:600 12px "DM Sans",sans-serif;cursor:pointer}
+.noria-voice-button:hover{background:#f2f5fb}
+.noria-voice-button.recording{background:#fff0ef;border-color:#e8aaa5;color:#a13d36}
+.noria-stop-voice{color:#68758b}
+@media(max-width:640px){.noria-voice-controls{flex-wrap:wrap}.noria-voice-button{min-height:40px}}
