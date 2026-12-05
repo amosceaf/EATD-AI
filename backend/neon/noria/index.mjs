@@ -20,8 +20,7 @@ function cors(origin){return {"Access-Control-Allow-Origin":origin,"Vary":"Origi
 async function authenticate(request){
   const header=request.headers.get("Authorization")||"";
   if(!header.startsWith("Bearer ")||!jwks) throw new Error("Authentification requise.");
-  const token=header.slice(7);
-  const {payload}=await jwtVerify(token,jwks);
+  const {payload}=await jwtVerify(header.slice(7),jwks);
   if(!payload.sub) throw new Error("Session étudiant invalide.");
   return payload.sub;
 }
@@ -36,26 +35,70 @@ function messagesFor(body){
   messages.push({role:"user",content:body.message});
   return messages;
 }
-async function callModel(provider,messages){
-  let url, key, model;
+function extractText(payload){
+  const text=payload?.choices?.[0]?.message?.content;
+  if(typeof text==="string"&&text.trim()) return text.trim();
+  const gemini=payload?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
+  if(typeof gemini==="string"&&gemini.trim()) return gemini.trim();
+  throw new Error("Le modèle IA a retourné une réponse vide.");
+}
+async function requestJson(url,headers,body){
+  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error("HTTP "+response.status+": "+(payload?.error?.message||payload?.message||"Fournisseur indisponible"));
+  return payload;
+}
+async function callGemini(messages){
+  const key=process.env.GEMINI_API_KEY;
+  if(!key) throw new Error("GEMINI_API_KEY absent");
+  const system=messages.find(m=>m.role==="system")?.content||"";
+  const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+  const model=process.env.GEMINI_MODEL||"gemini-2.5-flash-lite";
+  const payload=await requestJson("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{"Content-Type":"application/json"},{systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.35,maxOutputTokens:1400}});
+  return {answer:extractText(payload),model,provider:"gemini"};
+}
+async function callOpenAICompatible(provider,messages){
+  let key,url,model;
   if(provider==="groq"){
     key=process.env.GROQ_API_KEY;
-    if(!key) throw new Error("Le fournisseur Groq n'est pas encore configuré : le secret GROQ_API_KEY manque dans Neon.");
+    if(!key) throw new Error("GROQ_API_KEY absent");
     url="https://api.groq.com/openai/v1/chat/completions";
     model=process.env.GROQ_MODEL||"llama-3.3-70b-versatile";
+  } else if(provider==="openrouter"){
+    key=process.env.OPENROUTER_API_KEY;
+    if(!key) throw new Error("OPENROUTER_API_KEY absent");
+    url="https://openrouter.ai/api/v1/chat/completions";
+    model=process.env.OPENROUTER_MODEL||"openrouter/free";
   } else {
     key=process.env.NEON_AI_GATEWAY_TOKEN;
     const base=(process.env.NEON_AI_GATEWAY_BASE_URL||"").replace(/\/+$/,"");
-    if(!key||!base) throw new Error("Le Neon AI Gateway n'est pas correctement configuré.");
+    if(!key||!base) throw new Error("Neon AI Gateway non configuré");
     url=base.endsWith("/v1")?base+"/chat/completions":base+"/v1/chat/completions";
     model=process.env.NORIA_MODEL||"openai/gpt-5-mini";
+    provider="neon_gateway";
   }
-  const response=await fetch(url,{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,messages,temperature:0.35,max_tokens:1400})});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(payload?.error?.message||"Le fournisseur IA n'a pas pu traiter la demande.");
-  const answer=payload?.choices?.[0]?.message?.content;
-  if(typeof answer!=="string"||!answer.trim()) throw new Error("Le modèle IA a retourné une réponse vide.");
-  return {answer:answer.trim(),model};
+  const payload=await requestJson(url,{"Authorization":"Bearer "+key,"Content-Type":"application/json"}, {model,messages,temperature:0.35,max_tokens:1400});
+  return {answer:extractText(payload),model,provider};
+}
+async function callProvider(provider,messages){
+  if(provider==="gemini") return callGemini(messages);
+  return callOpenAICompatible(provider,messages);
+}
+async function routeAI(body,messages){
+  const preferred=["gemini","groq","openrouter","neon_gateway"].includes(body.provider)?body.provider:
+    (["gemini","groq","openrouter","neon_gateway"].includes(process.env.AI_DEFAULT_PROVIDER)?process.env.AI_DEFAULT_PROVIDER:"gemini");
+  const order=[preferred,...["gemini","groq","openrouter","neon_gateway"].filter(p=>p!==preferred)];
+  const failures=[];
+  for(const provider of order){
+    const configured=provider==="gemini"?!!process.env.GEMINI_API_KEY:
+      provider==="groq"?!!process.env.GROQ_API_KEY:
+      provider==="openrouter"?!!process.env.OPENROUTER_API_KEY:
+      !!(process.env.NEON_AI_GATEWAY_TOKEN&&process.env.NEON_AI_GATEWAY_BASE_URL);
+    if(!configured) continue;
+    try { return await callProvider(provider,messages); }
+    catch(error){ failures.push(provider+": "+(error?.message||"erreur")); }
+  }
+  throw new Error(failures.length?"Aucun fournisseur IA disponible. "+failures.join(" | "):"Aucune clé API IA n'est configurée.");
 }
 export default {
  async fetch(request){
@@ -74,9 +117,8 @@ export default {
     if(!Array.isArray(body.history)||body.history.length>12) body.history=[];
     if(typeof body.context!=="string") body.context="";
     body.context=body.context.slice(0,12000);
-    const provider=body.provider==="groq"?"groq":(process.env.AI_DEFAULT_PROVIDER==="groq"?"groq":"gpt");
-    const result=await callModel(provider,messagesFor(body));
-    return json({answer:result.answer,agent:body.agent,provider,model:result.model},200,headers);
+    const result=await routeAI(body,messagesFor(body));
+    return json({answer:result.answer,agent:body.agent,provider:result.provider,model:result.model},200,headers);
   }catch(error){
     const message=error?.message||"Erreur interne du service IA.";
     const status=/authentification|session étudiant/i.test(message)?401:503;
