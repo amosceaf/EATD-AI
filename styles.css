@@ -297,3 +297,19 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 .noria-form button:disabled{opacity:.55;cursor:wait}
 .noria-footnote{margin:10px 2px 0;color:#8993a5;font-size:10px}
 @media(max-width:640px){.noria-panel{padding:15px;margin:18px 0}.noria-header{align-items:flex-start}.noria-status{font-size:8px}.noria-controls{align-items:flex-start}.noria-context-toggle{margin-left:0;width:100%}.noria-messages{height:280px}.noria-form{flex-direction:column}.noria-form button{min-height:44px}}
+
+
+/* Identité visuelle des assistants pédagogiques et des outils Q&A */
+.course-symbol.ai-law-symbol{position:relative;overflow:visible}
+.course-symbol.ai-law-symbol::after{content:"AI";position:absolute;right:-7px;bottom:-6px;display:grid;place-items:center;width:17px;height:17px;border:2px solid #fff;border-radius:50%;background:#293f70;color:#fff;font:800 7px Manrope;letter-spacing:.2px}
+.tool-grid button .tool-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;font-size:20px;line-height:1}
+.tool-grid button .tool-icon-summary{background:#eaf1ff;color:#4c70bd}
+.tool-grid button .tool-icon-explain{background:#f0edfa;color:#7964a9}
+.tool-grid button .tool-icon-example{background:#fff4df;color:#b78a35}
+.tool-grid button .tool-icon-qcm{background:#eaf5ef;color:#438a69}
+.tool-grid button .tool-icon-qa{background:#fbeef2;color:#b56d88}
+.tool-grid button .tool-icon-voice{background:#e9f5f7;color:#438a9a}
+.noria-avatar{font-size:22px}
+.noria-message.assistant{display:flex;align-items:flex-start;gap:9px}
+.noria-message-avatar{flex:0 0 27px;width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#edf2fb;font-size:15px}
+.noria-message-content{white-space:pre-wrap;min-width:0}
