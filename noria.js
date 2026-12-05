@@ -78,7 +78,7 @@ function setupVoiceControls(){
   recognition.onend=()=>{recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";if(capturedSpeech.trim()&&voiceEnabled()&&input.value.trim())form.requestSubmit();};
   recognition.start();
  });
- bar.append(mic,stop);form.insertAdjacentElement("afterend",bar);
+ bar.append(mic,stop);bar.hidden=!voiceEnabled();form.insertAdjacentElement("afterend",bar);window.addEventListener("eatd-voice-setting-changed",()=>{bar.hidden=!voiceEnabled();});
 }
 setupVoiceControls();
 window.addEventListener("eatd-auth-ready",()=>{authenticated=true;});
