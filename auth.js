@@ -150,11 +150,28 @@ window.eatdGetAuthToken = async () => {
     console.warn("EATD AI: endpoint /token indisponible:", error);
   }
 
+  // API officielle Neon Auth : getJWTToken() renvoie directement le JWT de la session.
   try {
-    const result = await authClient.token();
-    if (result?.error) throw result.error;
-    const token = result?.data?.token;
-    if (isFreshJwt(token)) return token;
+    if (typeof authClient.getJWTToken === "function") {
+      const result = await authClient.getJWTToken();
+      const token = typeof result === "string" ? result
+        : result?.data?.token || result?.token || result?.access_token;
+      if (isFreshJwt(token)) return token;
+      console.warn("EATD AI: getJWTToken() n'a pas retourné de JWT exploitable.");
+    }
+  } catch (error) {
+    console.warn("EATD AI: authClient.getJWTToken() indisponible:", error);
+  }
+
+  // Compatibilité avec les versions du SDK qui exposent token().
+  try {
+    if (typeof authClient.token === "function") {
+      const result = await authClient.token();
+      if (result?.error) throw result.error;
+      const token = typeof result === "string" ? result
+        : result?.data?.token || result?.token || result?.data?.access_token;
+      if (isFreshJwt(token)) return token;
+    }
   } catch (error) {
     console.warn("EATD AI: authClient.token() indisponible:", error);
   }
