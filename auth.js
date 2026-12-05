@@ -123,5 +123,13 @@ signOutButton?.addEventListener("click", async () => {
   }
 });
 
+window.eatdGetAuthToken = async () => {
+  const result = await authClient.token();
+  if (result?.error) throw result.error;
+  const token = result?.data?.token;
+  if (!token) throw new Error("Impossible de récupérer le jeton sécurisé de votre session.");
+  return token;
+};
+
 gate.hidden = false;
 restoreSession();
