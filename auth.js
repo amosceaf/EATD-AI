@@ -132,8 +132,18 @@ window.eatdGetAuthToken = async () => {
   const token = tokenResult?.data?.token;
   if (isJwt(token)) return token;
 
-  // Repli également documenté par Neon : le JWT est transmis dans
-  // l'en-tête set-auth-jwt de la réponse getSession().
+  // Repli réseau : appeler directement l'endpoint Managed Auth /token.
+  // Cette réponse JSON évite de dépendre de l'exposition CORS de set-auth-jwt.
+  const tokenResponse = await fetch(`${AUTH_URL.replace(/\\/$/, "")}/token`, {
+    method: "GET",
+    credentials: "include",
+    headers: { Accept: "application/json" }
+  });
+  const tokenPayload = await tokenResponse.json().catch(() => ({}));
+  const directToken = tokenPayload?.token || tokenPayload?.data?.token;
+  if (tokenResponse.ok && isJwt(directToken)) return directToken;
+
+  // Dernier repli : le JWT peut être transmis dans l'en-tête set-auth-jwt.
   let responseJwt = "";
   const sessionResult = await authClient.getSession({
     fetchOptions: {
@@ -145,5 +155,6 @@ window.eatdGetAuthToken = async () => {
   if (sessionResult?.error) throw sessionResult.error;
   if (isJwt(responseJwt)) return responseJwt;
 
-  throw new Error("Neon Auth confirme la session, mais aucune réponse JWT n'a été reçue. Détail : token() sans data.token et en-tête set-auth-jwt absent.");
+  const status = tokenResponse.status ? `HTTP ${tokenResponse.status}` : "réponse réseau indisponible";
+  throw new Error(`Session Neon active, mais JWT inaccessible (${status}). Vérifiez l'accès navigateur à l'endpoint /token et la configuration CORS de Neon Auth.`);
 };
