@@ -6,16 +6,16 @@ const avatar = $("#noriaAvatar"), heading = $("#noriaTitle"), kicker = $(".noria
 const messages = $("#noriaMessages"), form = $("#noriaForm"), input = $("#noriaInput");
 const send = $("#noriaSend"), mode = $("#noriaMode"), useCourse = $("#noriaUseCourse");
 const profiles = {
- algo:{name:"Assistant IA · Algorithmique",icon:"💻",welcome:"Je t'aide à comprendre les algorithmes, les variables, les conditions, les boucles et la logique de programmation."},
- anglais:{name:"Assistant IA · Anglais 1",icon:"🇬🇧",welcome:"I can help you practise English grammar, vocabulary, reading and communication. You can ask in French or English."},
+ algo:{name:"KYRO · Algorithmique",icon:"💻",welcome:"Je t'aide à comprendre les algorithmes, les variables, les conditions, les boucles et la logique de programmation."},
+ anglais:{name:"AVEN · Anglais 1",icon:"🇬🇧",welcome:"I can help you practise English grammar, vocabulary, reading and communication. You can ask in French or English."},
  bureautique:{name:"NORIA · Bureautique",icon:"🖥️",welcome:"Je suis NORIA. Je peux t'aider avec Word, Excel, PowerPoint, les fichiers et les outils bureautiques."},
- droit:{name:"Assistant IA · Droit",icon:"⚖️",welcome:"Je t'aide à comprendre les notions juridiques, les règles de droit, les obligations et les principes fondamentaux. Je distingue les explications pédagogiques des conseils juridiques."},
- entrepreneuriat:{name:"Assistant IA · Entrepreneuriat",icon:"🚀",welcome:"Je t'accompagne dans la création d'entreprise, l'étude de marché, le modèle économique et la construction d'un projet."},
- expression:{name:"Assistant IA · Expression écrite",icon:"✍️",welcome:"Je t'aide à structurer tes idées, améliorer tes phrases, organiser un texte et maîtriser les règles de l'expression écrite."},
- management:{name:"Assistant IA · Management",icon:"📊",welcome:"Je t'aide à comprendre les organisations, les fonctions du management, la coordination et le travail en équipe."},
- medias:{name:"Assistant IA · Médias sociaux",icon:"📱",welcome:"Je t'aide à comprendre les plateformes sociales, les stratégies de contenu, les communautés et la communication numérique."},
- recherche:{name:"Assistant IA · Recherche documentaire",icon:"📚",welcome:"Je t'aide à formuler une recherche, identifier des sources fiables, évaluer l'information et construire une bibliographie."},
- sociologie:{name:"Assistant IA · Sociologie",icon:"👥",welcome:"Je t'aide à analyser les faits sociaux, les groupes, les normes, les institutions et les dynamiques collectives."}
+ droit:{name:"ORYX · Droit",icon:"⚖️",welcome:"Je t'aide à comprendre les notions juridiques, les règles de droit, les obligations et les principes fondamentaux. Je distingue les explications pédagogiques des conseils juridiques."},
+ entrepreneuriat:{name:"INNOVEX · Entrepreneuriat",icon:"🚀",welcome:"Je t'accompagne dans la création d'entreprise, l'étude de marché, le modèle économique et la construction d'un projet."},
+ expression:{name:"GRAMIX · Expression écrite",icon:"✍️",welcome:"Je t'aide à structurer tes idées, améliorer tes phrases, organiser un texte et maîtriser les règles de l'expression écrite."},
+ management:{name:"STRAVEX · Management général",icon:"📊",welcome:"Je t'aide à comprendre les organisations, les fonctions du management, la coordination et le travail en équipe."},
+ medias:{name:"VYRA · Médias sociaux",icon:"📱",welcome:"Je t'aide à comprendre les plateformes sociales, les stratégies de contenu, les communautés et la communication numérique."},
+ recherche:{name:"ZYX · Recherche documentaire",icon:"📚",welcome:"Je t'aide à formuler une recherche, identifier des sources fiables, évaluer l'information et construire une bibliographie."},
+ sociologie:{name:"HUMYX · Sociologie générale",icon:"👥",welcome:"Je t'aide à analyser les faits sociaux, les groupes, les normes, les institutions et les dynamiques collectives."}
 };
 let history = [], authenticated = false, activeAgent = "";
 const localMode = () => ["localhost","127.0.0.1"].includes(window.location.hostname);
