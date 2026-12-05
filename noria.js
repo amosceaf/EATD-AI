@@ -59,23 +59,28 @@ function speakAnswer(text,force=false){
  speechUtterance.onboundary=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
  speechUtterance.onpause=()=>{if(sequence===speechSequence)setVoiceOrbState("paused");};
  speechUtterance.onresume=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
- speechUtterance.onend=()=>{if(sequence===speechSequence)setVoiceOrbState("idle");};
- speechUtterance.onerror=()=>{if(sequence===speechSequence)setVoiceOrbState("idle");};
+ speechUtterance.onend=()=>{if(sequence===speechSequence)setVoiceOrbState("compact");};
+ speechUtterance.onerror=()=>{if(sequence===speechSequence)setVoiceOrbState("compact");};
  window.speechSynthesis.speak(speechUtterance);
 }
 function setupVoiceOrb(){
- const overlay=document.getElementById("eatdVoiceOrb"),status=document.getElementById("eatdVoiceOrbStatus");
+ const orb=document.getElementById("eatdVoiceOrb");
  const pause=document.getElementById("eatdVoicePause"),stop=document.getElementById("eatdVoiceStop");
- if(!overlay||overlay.dataset.ready==="true")return;
- overlay.dataset.ready="true";
- const labels={preparing:"Préparation de la voix…",speaking:"L'assistant vous répond…",paused:"Lecture en pause",idle:""};
+ if(!orb||orb.dataset.ready==="true")return;
+ orb.dataset.ready="true";
+ let agentOpen=false;
+ const showCompact=()=>{if(agentOpen){orb.hidden=false;orb.classList.remove("is-preparing","is-speaking","is-paused");}};
+ window.addEventListener("eatd-ecue-open",()=>{agentOpen=true;showCompact();});
+ window.addEventListener("eatd-ecue-close",()=>{agentOpen=false;orb.hidden=true;});
  window.addEventListener("eatd-voice-state",(event)=>{
-  const state=event.detail?.state||"idle";
-  overlay.classList.remove("is-preparing","is-speaking","is-paused");
-  if(state==="idle"){overlay.hidden=true;return;}
-  overlay.hidden=false;overlay.classList.add("is-"+state);
-  if(status)status.textContent=labels[state]||"";
-  if(pause)pause.textContent=state==="paused"?"Reprendre":"Pause";
+  const state=event.detail?.state||"compact";
+  orb.classList.remove("is-preparing","is-speaking","is-paused");
+  if(state==="idle"){orb.hidden=true;return;}
+  if(state==="compact"){showCompact();return;}
+  if(!agentOpen)return;
+  orb.hidden=false;orb.classList.add("is-"+state);
+  if(pause)pause.textContent=state==="paused"?"▶":"Ⅱ";
+  if(pause)pause.title=state==="paused"?"Reprendre":"Pause";
  });
  pause?.addEventListener("click",()=>{
   if(!("speechSynthesis" in window))return;
@@ -85,9 +90,12 @@ function setupVoiceOrb(){
  stop?.addEventListener("click",()=>{
   speechSequence++;
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
-  setVoiceOrbState("idle");
+  setVoiceOrbState("compact");
  });
- overlay.addEventListener("keydown",(event)=>{if(event.key==="Escape"){speechSequence++;window.speechSynthesis?.cancel();setVoiceOrbState("idle");}});
+ window.addEventListener("eatd-ecue-close",()=>{
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  speechSequence++;
+ });
 }
 setupVoiceOrb();
 function addMessage(role, content, extraClass = "") {
