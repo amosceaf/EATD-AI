@@ -85,8 +85,7 @@ async function callProvider(provider,messages){
   return callOpenAICompatible(provider,messages);
 }
 async function routeAI(body,messages){
-  const preferred=["gemini","groq","openrouter","neon_gateway"].includes(body.provider)?body.provider:
-    (["gemini","groq","openrouter","neon_gateway"].includes(process.env.AI_DEFAULT_PROVIDER)?process.env.AI_DEFAULT_PROVIDER:"gemini");
+  const preferred=["gemini","groq","openrouter","neon_gateway"].includes(body.provider)?body.provider:"gemini";
   const order=[preferred,...["gemini","groq","openrouter","neon_gateway"].filter(p=>p!==preferred)];
   const failures=[];
   for(const provider of order){
