@@ -48,7 +48,7 @@ function parseInteractiveQuiz(raw){
  const start=source.indexOf("{"),end=source.lastIndexOf("}");if(start>=0&&end>start)source=source.slice(start,end+1);
  const data=JSON.parse(source),questions=Array.isArray(data)?data:(data.questions||data.qcm||data.items||[]);
  if(!questions.length)throw new Error("L’IA n’a pas fourni de QCM exploitable. Réessayez.");
- return questions.map((q,i)=>{const options=q.options||q.choices||q.propositions||[];let correct=q.correctIndex||q.correct_index||q.answerIndex||q.correctAnswer||q.answer||q.correct;
+ return questions.map((q,i)=>{const options=q.options||q.choices||q.propositions||[];let correct=q.correctIndex;if(correct===undefined)correct=q.correct_index;if(correct===undefined)correct=q.answerIndex;if(correct===undefined)correct=q.correctAnswer;if(correct===undefined)correct=q.answer;if(correct===undefined)correct=q.correct;
   if(typeof correct==="string"){const letter=correct.trim().toUpperCase();if(/^[A-D]$/.test(letter))correct=letter.charCodeAt(0)-65;else{const idx=options.findIndex(x=>String(x).trim().toLowerCase()===correct.trim().toLowerCase());correct=idx>=0?idx:Number(correct)}}
   if(typeof correct==="number"&&correct>=1&&correct<=options.length&&q.correctIndex===undefined&&q.correct_index===undefined&&q.answerIndex===undefined)correct--;
   return {question:String(q.question||q.prompt||("Question "+(i+1))),options:options.map(x=>String(typeof x==="object"?(x.text||x.label||x.value):x)),correctIndex:Number(correct),explanation:String(q.explanation||q.feedback||"")};
