@@ -1,7 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
-
 const AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL;
-const jwks = AUTH_JWKS_URL ? createRemoteJWKSet(new URL(AUTH_JWKS_URL)) : null;
 const ORIGINS = new Set(["https://amosceaf.github.io","http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
 const PROFILES = {
   algo: "Tu es l'assistant pédagogique d'Algorithme et programmation 1. Explique les variables, conditions, boucles, fonctions et la logique avec des exemples progressifs.",
@@ -17,13 +14,38 @@ const PROFILES = {
 };
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 function cors(origin){return {"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"600"};}
+function decodeBase64Url(value){
+  const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
+  const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));
+  return Uint8Array.from(binary,ch=>ch.charCodeAt(0));
+}
 async function authenticate(request){
-  const header=request.headers.get("Authorization")||"";
-  if(!header.startsWith("Bearer ")||!jwks) throw new Error("Authentification requise.");
-  const token=header.slice(7);
-  const {payload}=await jwtVerify(token,jwks);
-  if(!payload.sub) throw new Error("Session étudiant invalide.");
-  return payload.sub;
+  const authorization=request.headers.get("Authorization")||"";
+  if(!authorization.startsWith("Bearer ")||!AUTH_JWKS_URL) throw new Error("Authentification requise.");
+  const parts=authorization.slice(7).split(".");
+  if(parts.length!==3) throw new Error("Session étudiant invalide.");
+  const jwtHeader=JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+  const claims=JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+  if(!claims.sub||!claims.exp||claims.exp*1000<Date.now()||(claims.nbf&&claims.nbf*1000>Date.now())) throw new Error("Session étudiant invalide ou expirée.");
+  const response=await fetch(AUTH_JWKS_URL,{headers:{Accept:"application/json"}});
+  if(!response.ok) throw new Error("Impossible de vérifier la session Neon Auth.");
+  const jwks=await response.json();
+  const jwk=jwks.keys?.find(key=>key.kid===jwtHeader.kid);
+  if(!jwk) throw new Error("Clé de signature de session inconnue.");
+  let key,algorithm;
+  if(jwtHeader.alg==="RS256"){
+    key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+    algorithm={name:"RSASSA-PKCS1-v1_5"};
+  }else if(jwtHeader.alg==="ES256"){
+    key=await crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    algorithm={name:"ECDSA",hash:"SHA-256"};
+  }else if(jwtHeader.alg==="EdDSA"){
+    key=await crypto.subtle.importKey("jwk",jwk,{name:"Ed25519"},false,["verify"]);
+    algorithm={name:"Ed25519"};
+  }else throw new Error("Algorithme JWT non pris en charge.");
+  const valid=await crypto.subtle.verify(algorithm,key,decodeBase64Url(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));
+  if(!valid) throw new Error("Signature de session invalide.");
+  return claims.sub;
 }
 function messagesFor(body){
   let system=PROFILES[body.agent];
