@@ -55,7 +55,7 @@ form?.addEventListener("submit", async (event) => {
     const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-      body: JSON.stringify({ message, history: previous, mode: mode.value, context: getCourseContext() })
+      body: JSON.stringify({ message, history: previous, mode: mode.value, context: getCourseContext(), agent: "bureautique" })
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || "Le service NORIA est temporairement indisponible.");
