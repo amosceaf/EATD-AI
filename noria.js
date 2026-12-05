@@ -40,16 +40,56 @@ function detectSpeechLanguage(text){
  const en=(s.match(/\b(the|this|that|is|are|with|for|and|means|meaning|definition|example|course|what|how)\b/g)||[]).length;
  return accents>0||(fr>=2&&fr>=en)?'fr-FR':'en-GB';
 }
-let speechUtterance=null;
+let speechUtterance=null, speechSequence=0;
+function setVoiceOrbState(state){
+ window.dispatchEvent(new CustomEvent("eatd-voice-state",{detail:{state}}));
+}
 function speakAnswer(text,force=false){
  if(!('speechSynthesis' in window)||(!force&&!voiceEnabled()))return;
  const cleaned=cleanAnswer(text);if(!cleaned)return;
- window.speechSynthesis.cancel();speechUtterance=new SpeechSynthesisUtterance(cleaned);
+ const sequence=++speechSequence;
+ window.speechSynthesis.cancel();
+ speechUtterance=new SpeechSynthesisUtterance(cleaned);
  speechUtterance.lang=(window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR");speechUtterance.rate=0.94;
  const voices=window.speechSynthesis.getVoices();
  const voice=voices.find(v=>v.lang.toLowerCase()===speechUtterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(speechUtterance.lang.slice(0,2)));
- if(voice)speechUtterance.voice=voice;window.speechSynthesis.speak(speechUtterance);
+ if(voice)speechUtterance.voice=voice;
+ setVoiceOrbState("preparing");
+ speechUtterance.onstart=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
+ speechUtterance.onboundary=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
+ speechUtterance.onpause=()=>{if(sequence===speechSequence)setVoiceOrbState("paused");};
+ speechUtterance.onresume=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
+ speechUtterance.onend=()=>{if(sequence===speechSequence)setVoiceOrbState("idle");};
+ speechUtterance.onerror=()=>{if(sequence===speechSequence)setVoiceOrbState("idle");};
+ window.speechSynthesis.speak(speechUtterance);
 }
+function setupVoiceOrb(){
+ const overlay=document.getElementById("eatdVoiceOrb"),status=document.getElementById("eatdVoiceOrbStatus");
+ const pause=document.getElementById("eatdVoicePause"),stop=document.getElementById("eatdVoiceStop");
+ if(!overlay||overlay.dataset.ready==="true")return;
+ overlay.dataset.ready="true";
+ const labels={preparing:"Préparation de la voix…",speaking:"L'assistant vous répond…",paused:"Lecture en pause",idle:""};
+ window.addEventListener("eatd-voice-state",(event)=>{
+  const state=event.detail?.state||"idle";
+  overlay.classList.remove("is-preparing","is-speaking","is-paused");
+  if(state==="idle"){overlay.hidden=true;return;}
+  overlay.hidden=false;overlay.classList.add("is-"+state);
+  if(status)status.textContent=labels[state]||"";
+  if(pause)pause.textContent=state==="paused"?"Reprendre":"Pause";
+ });
+ pause?.addEventListener("click",()=>{
+  if(!("speechSynthesis" in window))return;
+  if(window.speechSynthesis.paused){window.speechSynthesis.resume();setVoiceOrbState("speaking");}
+  else if(window.speechSynthesis.speaking){window.speechSynthesis.pause();setVoiceOrbState("paused");}
+ });
+ stop?.addEventListener("click",()=>{
+  speechSequence++;
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  setVoiceOrbState("idle");
+ });
+ overlay.addEventListener("keydown",(event)=>{if(event.key==="Escape"){speechSequence++;window.speechSynthesis?.cancel();setVoiceOrbState("idle");}});
+}
+setupVoiceOrb();
 function addMessage(role, content, extraClass = "") {
  const node=document.createElement("div"); node.className="noria-message "+role+(extraClass?" "+extraClass:"");
  if(role==="assistant"){
@@ -71,7 +111,7 @@ function setupVoiceControls(){
  const mic=document.createElement("button");mic.type="button";mic.className="noria-voice-button";mic.id="noriaMic";mic.textContent="🎙️ Parler";
  mic.setAttribute("aria-label","Dicter une question à l'assistant");
  const stop=document.createElement("button");stop.type="button";stop.className="noria-voice-button noria-stop-voice";stop.id="noriaStopSpeech";stop.textContent="⏹ Arrêter la lecture";
- stop.addEventListener("click",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();});
+ stop.addEventListener("click",()=>{speechSequence++;if("speechSynthesis" in window)window.speechSynthesis.cancel();setVoiceOrbState("idle");});
  mic.addEventListener("click",()=>{
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){addMessage("assistant","La dictée vocale n'est pas prise en charge par ce navigateur. Utilisez Chrome ou Edge à jour.");return;}
