@@ -1,7 +1,8 @@
-import { createAuthClient } from "https://esm.sh/@neon/auth@latest?bundle";
+import { createInternalNeonAuth } from "https://esm.sh/@neondatabase/auth?bundle";
 
 const AUTH_URL = "https://ep-dry-leaf-bhl34k4z.neonauth.c-10.eu-central-1.aws.neon.tech/eatd_ai/auth";
-const authClient = createAuthClient(AUTH_URL);
+const neonAuth = createInternalNeonAuth(AUTH_URL);
+const authClient = neonAuth.adapter;
 const $ = (selector) => document.querySelector(selector);
 const gate = $("#eatdAuthGate");
 const emailForm = $("#eatdAuthEmailForm");
@@ -133,6 +134,15 @@ window.eatdGetAuthToken = async () => {
     } catch { return false; }
   };
 
+  // Utiliser le helper officiel Neon Auth : il récupère le JWT signé de la session.
+  try {
+    const token = await neonAuth.getJWTToken();
+    if (isFreshJwt(token)) return token;
+    console.warn("EATD AI: Neon Auth n'a pas fourni de JWT valide.");
+  } catch (error) {
+    console.warn("EATD AI: récupération du JWT via Neon Auth impossible:", error);
+  }
+
   try {
     const base = AUTH_URL.endsWith("/") ? AUTH_URL.slice(0, -1) : AUTH_URL;
     const response = await fetch(`${base}/token`, {
@@ -148,19 +158,6 @@ window.eatdGetAuthToken = async () => {
     console.warn("EATD AI: le endpoint /token n'a pas fourni de JWT valide.", response.status);
   } catch (error) {
     console.warn("EATD AI: endpoint /token indisponible:", error);
-  }
-
-  // API officielle Neon Auth : getJWTToken() renvoie directement le JWT de la session.
-  try {
-    if (typeof authClient.getJWTToken === "function") {
-      const result = await authClient.getJWTToken();
-      const token = typeof result === "string" ? result
-        : result?.data?.token || result?.token || result?.access_token;
-      if (isFreshJwt(token)) return token;
-      console.warn("EATD AI: getJWTToken() n'a pas retourné de JWT exploitable.");
-    }
-  } catch (error) {
-    console.warn("EATD AI: authClient.getJWTToken() indisponible:", error);
   }
 
   // Compatibilité avec les versions du SDK qui exposent token().
