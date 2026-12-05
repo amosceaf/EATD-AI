@@ -354,3 +354,5 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 .quiz-feedback.correct{background:#eaf9f0;color:#147b49}
 .quiz-feedback.wrong{background:#fff0f0;color:#a92e3a}
 .quiz-score{position:sticky;bottom:8px;padding:14px 16px;border-radius:11px;background:#28344d;color:#fff;font-size:14px;font-weight:800;text-align:center}
+
+#reviewForm[hidden]{display:none!important}
