@@ -23,8 +23,19 @@ async function runAssignmentCheck(){
  finally{button.disabled=false;button.textContent="Relancer la correction"}
 }
 $("#correctAssignment").addEventListener("click",runAssignmentCheck);
-$("#viewAssignmentErrors").addEventListener("click",()=>{if(assignmentText)notify("La correction IA complète est affichée dans le résultat ci-dessus.")});
-$("#fixAssignmentErrors").addEventListener("click",()=>{if(assignmentText)notify("Consultez les corrections proposées par l'agent IA dans le résultat.")});
+async function runAssignmentFollowup(kind){
+ if(!assignmentText||!assignmentCourse)return;
+ const button=kind==="errors"?$("#viewAssignmentErrors"):$("#fixAssignmentErrors");
+ const result=$("#assignmentResult");button.disabled=true;button.textContent="Analyse…";
+ try{
+  const message=kind==="errors"?"Relis ce devoir et présente uniquement la liste détaillée des erreurs, imprécisions et notions manquantes, avec un court extrait et une explication pour chacune.":"À partir de ce devoir, propose les corrections concrètes et les formulations améliorées. Montre les passages à remplacer et les versions corrigées sans inventer de contenu.";
+  const answer=await window.eatdAskAgent({message:message+"\n\nDEVOIR :\n"+assignmentText.slice(0,10000),agent:assignmentCourse,mode:"guided_course"});
+  result.hidden=false;result.innerHTML='<div class="assignment-result-head"><div><span class="eyebrow">'+escapeHtml(assignmentLabels[assignmentCourse])+'</span><h3>'+(kind==="errors"?"Erreurs repérées":"Corrections proposées")+'</h3></div></div><div class="assignment-ai-review">'+escapeHtml(plainText(answer)).replace(/\n/g,"<br>")+'</div>';
+ }catch(err){notify(err.message||"L'analyse complémentaire a échoué.")}
+ finally{button.disabled=false;button.textContent=kind==="errors"?"Voir mes erreurs":"Corriger mes erreurs"}
+}
+$("#viewAssignmentErrors").addEventListener("click",()=>runAssignmentFollowup("errors"));
+$("#fixAssignmentErrors").addEventListener("click",()=>runAssignmentFollowup("fix"));
 function updateAssignmentButton(){const ready=!!$("#assignmentEcue").value&&!!$("#assignmentFile").files[0];$("#correctAssignment").disabled=!ready}
 $("#assignmentEcue").addEventListener("change",updateAssignmentButton);
 $("#assignmentFile").addEventListener("change",updateAssignmentButton);
@@ -47,7 +58,20 @@ async function runCourseActivity(button){
   if(typeof window.eatdAskAgent!=="function")throw new Error("L'agent pédagogique n'est pas encore initialisé. Rechargez la page puis réessayez.");
   const answer=await window.eatdAskAgent({message:prompts[activity]||activity,context:saved.text.slice(0,12000),agent:key,mode:"guided_course"});
   panel.textContent=plainText(answer);
-  if(activity==="dialogue oral"){$("#oralQuiz").hidden=false;$("#oralQuestion").textContent=plainText(answer);$("#oralAnswers").replaceChildren();$("#oralNext").hidden=true;}
+  if(activity==="dialogue oral"){
+   $("#oralQuiz").hidden=false;$("#oralQuestion").textContent=plainText(answer);
+   const area=document.createElement("textarea");area.id="oralReply";area.rows=3;area.placeholder="Écris ta réponse ici…";
+   const sendReply=document.createElement("button");sendReply.type="button";sendReply.id="sendOralReply";sendReply.textContent="Envoyer ma réponse";
+   $("#oralAnswers").replaceChildren(area,sendReply);$("#oralNext").hidden=true;
+   sendReply.addEventListener("click",async()=>{
+    const reply=area.value.trim();if(!reply)return;
+    sendReply.disabled=true;sendReply.textContent="L'IA analyse ta réponse…";
+    try{
+     const follow=await window.eatdAskAgent({message:"Voici la réponse de l'étudiant à ta question précédente : "+reply+". Évalue précisément sa réponse, explique ce qui est juste ou à améliorer, puis pose UNE seule nouvelle question sur le cours. Poursuis le dialogue sans donner toutes les réponses.",context:saved.text.slice(0,12000)+"\n\nQuestion précédente de l'agent : "+plainText($("#oralQuestion").textContent),agent:key,mode:"guided_course"});
+     $("#oralQuestion").textContent=plainText(follow);area.value="";sendReply.disabled=false;sendReply.textContent="Envoyer ma réponse";
+    }catch(err){$("#oralQuestion").textContent=err.message||"Impossible de poursuivre le dialogue.";sendReply.disabled=false;sendReply.textContent="Réessayer"}
+   });
+  }
  }catch(error){panel.textContent=error.message||"Impossible d'analyser le cours pour le moment."}
  finally{button.disabled=false}
 }
