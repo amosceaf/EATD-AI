@@ -43,6 +43,39 @@ $("#assignmentFile").addEventListener("change",updateAssignmentButton);
 updateAssignmentButton();
 ["#courseGrid","#overviewCourseGrid"].forEach(selector=>{const grid=$(selector);if(!grid)return;grid.addEventListener("click",e=>{const c=e.target.closest("[data-course]");if(c)openCourse(c.dataset.course)});grid.addEventListener("keydown",e=>{const c=e.target.closest("[data-course]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openCourse(c.dataset.course)}})});$$("[data-nav]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.nav;show(id,b.textContent.trim());if(id==="reviews")renderPublicReviews()}));$$("[data-go]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.go;show(id,({courses:"Mes ECUE",resources:"Mes ressources",forum:"Forum étudiant"})[id]||id)}));$("#courseSearch").addEventListener("input",e=>renderCourses(e.target.value));$("#courseFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(f.size>15*1024*1024){notify("Le fichier dépasse 15 Mo.");return}try{notify("Lecture du cours en cours…");const content=normalizeCourseText(await extract(f));if(!content.trim())throw Error("Aucun texte lisible n'a été trouvé dans ce document.");const data={name:f.name,text:content};write("eatd_course_"+current[0],JSON.stringify(data));renderDoc(f.name,content);notify("Le contenu du cours a été importé.")}catch(err){notify(err.message||"Impossible de lire ce document.")}});function plainText(value){if(window.eatdCleanText)return window.eatdCleanText(value);return String(value||"").replace(/\r/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^[-*•▪◦‣]+\s*/gm,"").replace(/^\d+[.)、]\s*/gm,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/__(.*?)__/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/_(.*?)_/g,"$1").replace(/\*/g,"").replace(/\n{3,}/g,"\n\n").trim()}
 function normalizeCourseText(value){return String(value||"").replace(/\u00ad/g,"").replace(/\r/g,"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/([A-Za-zÀ-ÿ])[-‐‑]\s*\n\s*([a-zà-ÿ])/g,"$1$2").replace(/[ \t]+/g," ").split("\n").map(line=>line.trim().replace(/^[-*•▪◦‣]+\s*/,"").replace(/^\d+\s*[-.)、:]\s*/,"").replace(/^\|+\s*/,"")).filter(line=>line&&!/^\d{1,4}$/.test(line)&&!/^page\s+\d+$/i.test(line)).join("\n").replace(/\n{3,}/g,"\n\n").trim()}
+function parseInteractiveQuiz(raw){
+ let source=String(raw||"").trim().replace(/^json\s*/i,"").trim();
+ const start=source.indexOf("{"),end=source.lastIndexOf("}");if(start>=0&&end>start)source=source.slice(start,end+1);
+ const data=JSON.parse(source),questions=Array.isArray(data)?data:(data.questions||data.qcm||data.items||[]);
+ if(!questions.length)throw new Error("L’IA n’a pas fourni de QCM exploitable. Réessayez.");
+ return questions.map((q,i)=>{const options=q.options||q.choices||q.propositions||[];let correct=q.correctIndex||q.correct_index||q.answerIndex||q.correctAnswer||q.answer||q.correct;
+  if(typeof correct==="string"){const letter=correct.trim().toUpperCase();if(/^[A-D]$/.test(letter))correct=letter.charCodeAt(0)-65;else{const idx=options.findIndex(x=>String(x).trim().toLowerCase()===correct.trim().toLowerCase());correct=idx>=0?idx:Number(correct)}}
+  if(typeof correct==="number"&&correct>=1&&correct<=options.length&&q.correctIndex===undefined&&q.correct_index===undefined&&q.answerIndex===undefined)correct--;
+  return {question:String(q.question||q.prompt||("Question "+(i+1))),options:options.map(x=>String(typeof x==="object"?(x.text||x.label||x.value):x)),correctIndex:Number(correct),explanation:String(q.explanation||q.feedback||"")};
+ }).filter(q=>q.question&&q.options.length>=2&&Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<q.options.length);
+}
+function renderInteractiveQuiz(panel,questions,title){
+ panel.replaceChildren();panel.classList.add("interactive-quiz");
+ const heading=document.createElement("div");heading.className="quiz-heading";
+ const h=document.createElement("h3");h.textContent=title;const count=document.createElement("span");count.className="quiz-progress";count.textContent="0 / "+questions.length+" réponse";heading.append(h,count);panel.append(heading);
+ let score=0,done=0;
+ questions.forEach((q,index)=>{
+  const card=document.createElement("section");card.className="quiz-question-card";
+  const qtitle=document.createElement("h4");qtitle.textContent="Question "+(index+1)+" — "+q.question;card.append(qtitle);
+  const choices=document.createElement("div");choices.className="quiz-choices";
+  const feedback=document.createElement("div");feedback.className="quiz-feedback";feedback.hidden=true;
+  q.options.forEach((option,i)=>{const choice=document.createElement("button");choice.type="button";choice.className="quiz-choice";
+   const letter=document.createElement("span");letter.className="quiz-choice-letter";letter.textContent=String.fromCharCode(65+i);
+   const label=document.createElement("span");label.className="quiz-choice-label";label.textContent=option;choice.append(letter,label);
+   choice.addEventListener("click",()=>{if(card.dataset.answered)return;card.dataset.answered="1";done++;const right=i===q.correctIndex;if(right)score++;
+    [...choices.children].forEach((btn,j)=>{btn.disabled=true;if(j===q.correctIndex){btn.classList.add("is-correct");const mark=document.createElement("span");mark.className="quiz-mark";mark.textContent="✓";btn.append(mark)}else if(j===i&&!right){btn.classList.add("is-wrong");const mark=document.createElement("span");mark.className="quiz-mark";mark.textContent="✕";btn.append(mark)}});
+    feedback.hidden=false;feedback.className="quiz-feedback "+(right?"correct":"wrong");feedback.textContent=(right?"Bonne réponse ! ":"Ce n’est pas la bonne réponse. La bonne réponse est : ")+q.options[q.correctIndex]+(q.explanation?" — "+q.explanation:"");
+    count.textContent=done+" / "+questions.length+" répondues";if(done===questions.length){const summary=document.createElement("p");summary.className="quiz-score";summary.textContent="Résultat : "+score+" / "+questions.length+" bonnes réponses";panel.append(summary)}
+   });choices.append(choice);
+  });card.append(choices,feedback);panel.append(card);
+ });
+}
+
 async function runCourseActivity(button){
  const key=window.eatdCurrentEcue||current?.[0];if(!key){notify("Ouvrez d'abord un ECUE.");return}
  let saved=null;try{saved=JSON.parse(read("eatd_course_"+key,"null"))}catch{}
@@ -52,14 +85,14 @@ async function runCourseActivity(button){
  "résumer le cours":"Réalise un résumé clair, structuré et fidèle du cours. Présente les idées principales, les notions et définitions essentielles, les étapes ou mécanismes importants et une courte conclusion. N'invente aucune information absente du support.",
  "expliquer en détail":"Explique en détail le contenu du cours, notion par notion, avec des mots simples. Donne les définitions, le raisonnement, les liens entre les notions et signale les passages ambigus du support.",
  "donner des exemples":"Explique les notions du cours avec plusieurs exemples concrets et progressifs, adaptés à un étudiant de première année. Relie chaque exemple à la notion correspondante.",
- "créer un QCM":"Crée un QCM de 10 questions couvrant les notions essentielles du cours. Propose 4 choix par question, puis donne le corrigé et une explication courte après toutes les questions.",
- "poser des questions":"Crée 10 questions d'entraînement progressives sur le cours. Mélange questions de compréhension, définitions et mises en situation. Donne les réponses expliquées dans une section séparée.",
+ "créer un QCM":"Génère exactement 10 questions QCM à partir du cours, chacune avec 4 propositions distinctes et une seule bonne réponse. Ne donne PAS le corrigé à l’avance. Réponds UNIQUEMENT en JSON valide, sans Markdown ni texte avant/après, sous cette forme : {\"questions\":[{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\"}]}. correctIndex est l’index de la bonne option en commençant à zéro. Les explications doivent être courtes et basées sur le cours.",
+ "poser des questions":"Crée 10 questions d’entraînement sous forme de QCM interactif, avec 4 choix et une seule bonne réponse pour chaque question. Ne révèle pas les bonnes réponses avant le clic. Réponds UNIQUEMENT en JSON valide, sans Markdown ni texte autour, sous cette forme : {\"questions\":[{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\"}]}. correctIndex commence à zéro.",
  "dialogue oral":"Engage un dialogue pédagogique interactif sur le cours. Commence par une seule question sur l'idée principale du cours, attends ma réponse, puis corrige-la avec bienveillance et pose la question suivante. Ne donne pas toutes les réponses d'avance."
  };
  try{
   if(typeof window.eatdAskAgent!=="function")throw new Error("L'agent pédagogique n'est pas encore initialisé. Rechargez la page puis réessayez.");
   const answer=await window.eatdAskAgent({message:prompts[activity]||activity,context:saved.text.slice(0,12000),agent:key,mode:"guided_course"});
-  panel.textContent=plainText(answer);if(window.eatdSpeakText)window.eatdSpeakText(plainText(answer));
+  if(activity==="créer un QCM"||activity==="poser des questions"){const questions=parseInteractiveQuiz(answer);renderInteractiveQuiz(panel,questions,activity==="créer un QCM"?"QCM interactif":"Questions d’entraînement");if(window.eatdSpeakText)window.eatdSpeakText("Votre questionnaire est prêt. Sélectionnez une réponse pour chaque question.");}else{panel.classList.remove("interactive-quiz");panel.textContent=plainText(answer);if(window.eatdSpeakText)window.eatdSpeakText(plainText(answer));}
   if(activity==="dialogue oral"){
    $("#oralQuiz").hidden=false;$("#oralQuestion").textContent=plainText(answer);if(window.eatdSpeakText)window.eatdSpeakText(plainText(answer));
    const area=document.createElement("textarea");area.id="oralReply";area.rows=3;area.placeholder="Écris ta réponse ici…";
