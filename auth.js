@@ -133,8 +133,6 @@ window.eatdGetAuthToken = async () => {
     } catch { return false; }
   };
 
-  // Demander d'abord un JWT neuf au endpoint Managed Auth.
-  // cache:no-store évite de réutiliser un jeton expiré conservé par le navigateur.
   try {
     const base = AUTH_URL.endsWith("/") ? AUTH_URL.slice(0, -1) : AUTH_URL;
     const response = await fetch(`${base}/token`, {
@@ -152,7 +150,6 @@ window.eatdGetAuthToken = async () => {
     console.warn("EATD AI: endpoint /token indisponible:", error);
   }
 
-  // Secours via le SDK officiel Neon Auth.
   try {
     const result = await authClient.token();
     if (result?.error) throw result.error;
@@ -162,7 +159,6 @@ window.eatdGetAuthToken = async () => {
     console.warn("EATD AI: authClient.token() indisponible:", error);
   }
 
-  // Dernier secours : JWT éventuellement exposé dans la session.
   try {
     const result = await authClient.getSession();
     if (result?.error) throw result.error;
@@ -173,4 +169,7 @@ window.eatdGetAuthToken = async () => {
   }
 
   throw new Error("Impossible d'obtenir un jeton d'accès valide. Reconnectez-vous à EATD AI puis réessayez.");
-};;
+};
+
+// Restaurer la session au chargement : sans cet appel, NORIA reste marqué non authentifié après actualisation.
+restoreSession();
