@@ -10,7 +10,7 @@ const profiles = {
  anglais:{name:"AVEN · Anglais 1",icon:"🇬🇧",welcome:"I can help you practise English grammar, vocabulary, reading and communication. You can ask in French or English."},
  bureautique:{name:"NORIA · Bureautique",icon:"🖥️",welcome:"Je suis NORIA. Je peux t'aider avec Word, Excel, PowerPoint, les fichiers et les outils bureautiques."},
  droit:{name:"ORYX · Droit",icon:"⚖️",welcome:"Je t'aide à comprendre les notions juridiques, les règles de droit, les obligations et les principes fondamentaux. Je distingue les explications pédagogiques des conseils juridiques."},
- entrepreneuriat:{name:"INNOVEX · Entrepreneuriat",icon:"🚀",welcome:"Je t'accompagne dans la création d'entreprise, l'étude de marché, le modèle économique et la construction d'un projet."},
+ entrepreneuriat:{name:"INNOVEX · Entrepreneuriat",icon:"🏢",welcome:"Je t'accompagne dans la création d'entreprise, l'étude de marché, le modèle économique et la construction d'un projet."},
  expression:{name:"GRAMIX · Expression écrite",icon:"✍️",welcome:"Je t'aide à structurer tes idées, améliorer tes phrases, organiser un texte et maîtriser les règles de l'expression écrite."},
  management:{name:"STRAVEX · Management général",icon:"📊",welcome:"Je t'aide à comprendre les organisations, les fonctions du management, la coordination et le travail en équipe."},
  medias:{name:"VYRA · Médias sociaux",icon:"📱",welcome:"Je t'aide à comprendre les plateformes sociales, les stratégies de contenu, les communautés et la communication numérique."},
@@ -20,15 +20,58 @@ const profiles = {
 let history = [], authenticated = false, activeAgent = "";
 const localMode = () => ["localhost","127.0.0.1"].includes(window.location.hostname);
 const currentProfile = () => profiles[window.eatdCurrentEcue] || profiles.bureautique;
+function cleanAnswer(value){
+ return String(value||"").replace(/\r/g,"").split("\n").map(line=>{
+  let s=line.trim();
+  s=s.replace(/^#{1,6}\s*/,"").replace(/^[-*•]\s+/,"").replace(/^\d+[.)]\s+/,"");
+  s=s.replace(/\*\*(.*?)\*\*/g,"$1").replace(/__(.*?)__/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/_(.*?)_/g,"$1").replace(/`([^ `].*?)`/g,"$1");
+  return s;
+ }).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+let speechUtterance=null;
+function speakAnswer(text){
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ speechUtterance=new SpeechSynthesisUtterance(cleanAnswer(text));
+ speechUtterance.lang=(window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR");
+ speechUtterance.rate=0.96;
+ window.speechSynthesis.speak(speechUtterance);
+}
 function addMessage(role, content, extraClass = "") {
  const node=document.createElement("div"); node.className="noria-message "+role+(extraClass?" "+extraClass:"");
- if(role==="assistant"){const badge=document.createElement("span");badge.className="noria-message-avatar";badge.textContent=currentProfile().icon;badge.setAttribute("aria-hidden","true");const body=document.createElement("span");body.className="noria-message-content";body.textContent=content;node.append(badge,body);}else node.textContent=content;
+ if(role==="assistant"){
+  const badge=document.createElement("span");badge.className="noria-message-avatar";badge.textContent=currentProfile().icon;badge.setAttribute("aria-hidden","true");
+  const body=document.createElement("span");body.className="noria-message-content";body.textContent=cleanAnswer(content);node.append(badge,body);
+ }else node.textContent=content;
  messages.appendChild(node);messages.scrollTop=messages.scrollHeight;
 }
 function getCourseContext(){if(!useCourse.checked)return "";try{const key=window.eatdCurrentEcue||"bureautique";const saved=JSON.parse(localStorage.getItem("eatd_course_"+key)||"null");return typeof saved?.text==="string"?saved.text.slice(0,12000):"";}catch{return "";}}
-function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile();activeAgent=key;history=[];if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent="Bonjour ! "+profile.name+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
+function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile();activeAgent=key;history=[];if(input)input.placeholder="Écris ta question à "+profile.name+"…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent="Bonjour ! "+profile.name+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
 function updateVisibility(){if(!panel||!view)return;panel.hidden=!view.classList.contains("active");if(!panel.hidden&&activeAgent!==(window.eatdCurrentEcue||"bureautique"))resetAgent();}
+// Commandes vocales : dictée et lecture des réponses.
+let recognition=null;
+function setupVoiceControls(){
+ if(!form||!input||document.getElementById("noriaVoiceControls"))return;
+ const bar=document.createElement("div");bar.id="noriaVoiceControls";bar.className="noria-voice-controls";
+ const mic=document.createElement("button");mic.type="button";mic.className="noria-voice-button";mic.id="noriaMic";mic.textContent="🎙️ Parler";
+ mic.setAttribute("aria-label","Dicter une question à l'assistant");
+ const stop=document.createElement("button");stop.type="button";stop.className="noria-voice-button noria-stop-voice";stop.id="noriaStopSpeech";stop.textContent="⏹ Arrêter la lecture";
+ stop.addEventListener("click",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();});
+ mic.addEventListener("click",()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){addMessage("assistant","La dictée vocale n'est pas prise en charge par ce navigateur. Utilisez Chrome ou Edge à jour.");return;}
+  if(recognition){recognition.stop();recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";return;}
+  recognition=new SpeechRecognition();recognition.lang=window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR";recognition.interimResults=false;recognition.continuous=false;
+  recognition.onstart=()=>{mic.classList.add("recording");mic.textContent="⏹ Arrêter";};
+  recognition.onresult=(event)=>{const spoken=event.results?.[0]?.[0]?.transcript||"";input.value=(input.value+" "+spoken).trim();input.focus();};
+  recognition.onerror=()=>addMessage("assistant","Je n'ai pas pu capter votre voix. Vérifiez l'autorisation du microphone puis réessayez.");
+  recognition.onend=()=>{recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";};
+  recognition.start();
+ });
+ bar.append(mic,stop);form.insertAdjacentElement("afterend",bar);
+}
+setupVoiceControls();
 window.addEventListener("eatd-auth-ready",()=>{authenticated=true;});
 window.addEventListener("eatd-ecue-changed",updateVisibility);
 const observer=new MutationObserver(updateVisibility);if(view)observer.observe(view,{attributes:true,attributeFilter:["class"]});if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});updateVisibility();
-form?.addEventListener("submit",async(event)=>{event.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;if(!localMode()&&(!authenticated||!window.eatdGetAuthToken)){addMessage("assistant","Connectez-vous à votre compte étudiant pour utiliser cet assistant.","error");return;}const agent=window.eatdCurrentEcue||"bureautique",previous=history.slice(-12);addMessage("user",message);history.push({role:"user",content:message});input.value="";send.disabled=true;send.textContent="L'assistant réfléchit…";try{const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({message,history:previous,mode:mode.value,context:getCourseContext(),agent})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'assistant n'a pas retourné de réponse.");addMessage("assistant",answer);history.push({role:"assistant",content:answer});}catch(error){addMessage("assistant",error.message||"Une erreur est survenue. Réessayez.","error");}finally{send.disabled=false;send.innerHTML="Envoyer <span>➤</span>";input.focus();}});
+form?.addEventListener("submit",async(event)=>{event.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;if(!localMode()&&(!authenticated||!window.eatdGetAuthToken)){addMessage("assistant","Connectez-vous à votre compte étudiant pour utiliser cet assistant.","error");return;}const agent=window.eatdCurrentEcue||"bureautique",previous=history.slice(-12);addMessage("user",message);history.push({role:"user",content:message});input.value="";send.disabled=true;send.textContent="L'assistant réfléchit…";try{const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({message,history:previous,mode:mode.value,context:getCourseContext(),agent})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'assistant n'a pas retourné de réponse.");addMessage("assistant",answer);history.push({role:"assistant",content:answer});speakAnswer(answer);}catch(error){addMessage("assistant",error.message||"Une erreur est survenue. Réessayez.","error");}finally{send.disabled=false;send.innerHTML="Envoyer <span>➤</span>";input.focus();}});
