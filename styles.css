@@ -386,3 +386,17 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 @keyframes eatdOrbSpinReverse{to{transform:rotate(-302deg)}}
 @media(prefers-reduced-motion:reduce){.eatd-voice-orb__sphere,.eatd-voice-orb__halo,.eatd-voice-orb__ring{animation:none!important}}
 @media(max-width:520px){.eatd-voice-orb{right:12px;bottom:12px;padding:7px 9px}.eatd-voice-orb__visual{width:38px;height:38px;flex-basis:38px}.eatd-voice-orb.is-speaking .eatd-voice-orb__visual{width:88px;height:88px;flex-basis:88px}.eatd-voice-orb__controls button{width:34px;height:34px}}
+
+
+/* Navigation desktop : le menu latéral est replié par défaut et s'ouvre via ⋮ */
+@media(min-width:901px){
+  .layout{display:block}
+  .sidebar{position:fixed;z-index:1002;left:0;top:0;bottom:0;width:280px;flex:0 0 280px;height:100vh;min-height:0;transform:translateX(-105%);transition:transform .25s ease;box-shadow:12px 0 35px rgba(15,20,50,.2)}
+  body.mobile-menu-open .sidebar{transform:translateX(0)}
+  .sidebar-backdrop{position:fixed;z-index:1001;inset:0;display:block;background:rgba(13,20,42,.42);backdrop-filter:blur(2px)}
+  .sidebar-backdrop[hidden]{display:none}
+  .mobile-menu-toggle{display:inline-flex}
+  .main{width:100%;min-width:0}
+  .page{width:100%;max-width:none}
+}
+.eatd-auth-mark svg{display:block;width:32px;height:32px}
