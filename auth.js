@@ -38,17 +38,11 @@ function showAuthenticated(user) {
   window.dispatchEvent(new CustomEvent("eatd-auth-ready", { detail: { profile: window.eatdUserProfile, user } }));
 }
 async function restoreSession() {
-  try {
-    const result = await authClient.getSession();
-    if (result?.error) throw result.error;
-    const user = result?.data?.user || result?.data?.session?.user;
-    if (user) showAuthenticated(user);
-    else gate.hidden = false;
-  } catch (error) {
-    console.warn("EATD AI session:", error);
-    gate.hidden = false;
-    setMessage("Impossible de vérifier votre session. Vérifiez votre connexion puis réessayez.");
-  }
+  // Exiger une vérification OTP à chaque nouvelle ouverture de l’espace.
+  // La session Neon existante reste disponible, mais ne masque plus le portail UVCI.
+  gate.hidden = false;
+  signOutButton.hidden = true;
+  setMessage("Vérifiez votre adresse e-mail UVCI pour accéder à votre espace.");
 }
 
 emailForm.addEventListener("submit", async (event) => {
