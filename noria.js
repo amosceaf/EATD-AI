@@ -70,7 +70,7 @@ function setupVoiceOrb(){
  orb.dataset.ready="true";
  let agentOpen=false;
  const showCompact=()=>{if(agentOpen){orb.hidden=false;orb.classList.remove("is-preparing","is-speaking","is-paused");}};
- window.addEventListener("eatd-ecue-open",()=>{agentOpen=true;orb.hidden=true;orb.classList.remove("is-preparing","is-speaking","is-paused");});
+ window.addEventListener("eatd-ecue-open",()=>{agentOpen=true;orb.hidden=false;orb.classList.remove("is-preparing","is-speaking","is-paused");});
  window.addEventListener("eatd-ecue-close",()=>{agentOpen=false;orb.hidden=true;});
  window.addEventListener("eatd-voice-state",(event)=>{
   const state=event.detail?.state||"compact";
