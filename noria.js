@@ -72,6 +72,18 @@ function setupVoiceControls(){
 }
 setupVoiceControls();
 window.addEventListener("eatd-auth-ready",()=>{authenticated=true;});
+window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentEcue||"bureautique",mode="guided_course"}={}){
+ if(!message)throw new Error("La consigne envoyée à l'agent est vide.");
+ if(!localMode()&&(!authenticated||!window.eatdGetAuthToken))throw new Error("Connectez-vous à votre compte étudiant avant d'utiliser les outils IA.");
+ const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
+ const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({message,history:[],mode,context:String(context||"").slice(0,14000),agent})});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");
+ const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'agent n'a pas retourné de réponse.");
+ return answer;
+};
+
 window.addEventListener("eatd-ecue-changed",updateVisibility);
 const observer=new MutationObserver(updateVisibility);if(view)observer.observe(view,{attributes:true,attributeFilter:["class"]});if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});updateVisibility();
 form?.addEventListener("submit",async(event)=>{event.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;if(!localMode()&&(!authenticated||!window.eatdGetAuthToken)){addMessage("assistant","Connectez-vous à votre compte étudiant pour utiliser cet assistant.","error");return;}const agent=window.eatdCurrentEcue||"bureautique",previous=history.slice(-12);addMessage("user",message);history.push({role:"user",content:message});input.value="";send.disabled=true;send.textContent="L'assistant réfléchit…";try{const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({message,history:previous,mode:mode.value,context:getCourseContext(),agent})});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'assistant n'a pas retourné de réponse.");addMessage("assistant",answer);history.push({role:"assistant",content:answer});speakAnswer(answer);}catch(error){addMessage("assistant",error.message||"Une erreur est survenue. Réessayez.","error");}finally{send.disabled=false;send.innerHTML="Envoyer <span>➤</span>";input.focus();}});
