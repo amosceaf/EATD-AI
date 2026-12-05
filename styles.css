@@ -324,3 +324,7 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 
 /* Respect the hidden state of the institutional sign-in gate. */
 .eatd-auth-gate[hidden]{display:none!important}
+
+.assignment-ai-review{white-space:pre-wrap;font-size:13px;line-height:1.85;color:#354056;padding:16px 2px}
+.assignment-actions button:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.2)}
+#toolFeedback{white-space:pre-wrap;max-height:620px;overflow:auto;line-height:1.8}
