@@ -21,21 +21,30 @@ let history = [], authenticated = false, activeAgent = "";
 const localMode = () => ["localhost","127.0.0.1"].includes(window.location.hostname);
 const currentProfile = () => profiles[window.eatdCurrentEcue] || profiles.bureautique;
 function cleanAnswer(value){
- return String(value||"").replace(/\r/g,"").split("\n").map(line=>{
-  let s=line.trim();
-  s=s.replace(/^#{1,6}\s*/,"").replace(/^[-*•]\s+/,"").replace(/^\d+[.)]\s+/,"");
-  s=s.replace(/\*\*(.*?)\*\*/g,"$1").replace(/__(.*?)__/g,"$1").replace(/\*(.*?)\*/g,"$1").replace(/_(.*?)_/g,"$1").replace(/`([^ `].*?)`/g,"$1");
-  return s;
- }).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+ return String(value||'').replace(/\r/g,'').split('\n').map(line=>{
+  let s=line.trim().replace(/^#{1,6}\s*/,'').replace(/^[-*•▪◦‣]+\s*/,'').replace(/^\d+[.)、]\s*/,'');
+  s=s.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\*\*(.*?)\*\*/g,'$1').replace(/__(.*?)__/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/_(.*?)_/g,'$1');
+  return s.replace(/[ \t]+$/,'');
+ }).join('\n').replace(/^\s*[-*•▪◦‣]+\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+}
+window.eatdCleanText=cleanAnswer;
+function voiceEnabled(){try{return localStorage.getItem('eatd_voice_enabled')!=='false'}catch{return true}}
+function detectSpeechLanguage(text){
+ const s=String(text||'').slice(0,1800).toLowerCase();
+ const accents=(s.match(/[àâçéèêëîïôùûüÿœ]/g)||[]).length;
+ const fr=(s.match(/\b(le|la|les|des|une|un|est|sont|dans|pour|avec|définition|signifie|exemple|cours|notion|français)\b/g)||[]).length;
+ const en=(s.match(/\b(the|this|that|is|are|with|for|and|means|meaning|definition|example|course|what|how)\b/g)||[]).length;
+ return accents>0||(fr>=2&&fr>=en)?'fr-FR':'en-GB';
 }
 let speechUtterance=null;
-function speakAnswer(text){
- if(!("speechSynthesis" in window))return;
- window.speechSynthesis.cancel();
- speechUtterance=new SpeechSynthesisUtterance(cleanAnswer(text));
- speechUtterance.lang=(window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR");
- speechUtterance.rate=0.96;
- window.speechSynthesis.speak(speechUtterance);
+function speakAnswer(text,force=false){
+ if(!('speechSynthesis' in window)||(!force&&!voiceEnabled()))return;
+ const cleaned=cleanAnswer(text);if(!cleaned)return;
+ window.speechSynthesis.cancel();speechUtterance=new SpeechSynthesisUtterance(cleaned);
+ speechUtterance.lang=detectSpeechLanguage(cleaned);speechUtterance.rate=0.94;
+ const voices=window.speechSynthesis.getVoices();
+ const voice=voices.find(v=>v.lang.toLowerCase()===speechUtterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(speechUtterance.lang.slice(0,2)));
+ if(voice)speechUtterance.voice=voice;window.speechSynthesis.speak(speechUtterance);
 }
 function addMessage(role, content, extraClass = "") {
  const node=document.createElement("div"); node.className="noria-message "+role+(extraClass?" "+extraClass:"");
