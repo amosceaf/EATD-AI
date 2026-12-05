@@ -155,7 +155,7 @@ window.eatdGetAuthToken = async () => {
   // Endpoint JWT Managed Auth : les cookies de session sont transmis explicitement.
   let tokenResponse = null;
   try {
-    tokenResponse = await fetch(`${AUTH_URL.replace(/\\/$/, "")}/token`, {
+    tokenResponse = await fetch(`${(AUTH_URL.endsWith("/") ? AUTH_URL.slice(0, -1) : AUTH_URL)}/token`, {
       method: "GET",
       credentials: "include",
       headers: { Accept: "application/json" }
