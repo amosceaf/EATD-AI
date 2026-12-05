@@ -73,9 +73,9 @@ function setupVoiceControls(){
   if(recognition){recognition.stop();recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";return;}
   recognition=new SpeechRecognition();recognition.lang=window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR";recognition.interimResults=false;recognition.continuous=false;
   recognition.onstart=()=>{mic.classList.add("recording");mic.textContent="⏹ Arrêter";};
-  recognition.onresult=(event)=>{const spoken=event.results?.[0]?.[0]?.transcript||"";input.value=(input.value+" "+spoken).trim();input.focus();};
+  let capturedSpeech="";recognition.onresult=(event)=>{capturedSpeech=event.results?.[0]?.[0]?.transcript||"";input.value=(input.value+" "+capturedSpeech).trim();};
   recognition.onerror=()=>addMessage("assistant","Je n'ai pas pu capter votre voix. Vérifiez l'autorisation du microphone puis réessayez.");
-  recognition.onend=()=>{recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";};
+  recognition.onend=()=>{recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";if(capturedSpeech.trim()&&voiceEnabled()&&input.value.trim())form.requestSubmit();};
   recognition.start();
  });
  bar.append(mic,stop);form.insertAdjacentElement("afterend",bar);
