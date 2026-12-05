@@ -38,12 +38,19 @@ async function authenticate(request){
   if(token.length!==3) throw new Error("Jeton de session invalide.");
   const protectedHeader=decodeJwtPart(token[0]);
   const payload=decodeJwtPart(token[1]);
-  if(protectedHeader.alg!=="RS256"||!protectedHeader.kid) throw new Error("Algorithme de session non accepté.");
-  const keyData=(await getJwks()).find(k=>k.kid===protectedHeader.kid&&k.kty==="RSA");
-  if(!keyData) throw new Error("Clé de session inconnue.");
-  const publicKey=await crypto.subtle.importKey("jwk",keyData,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+  const algorithms = {
+    RS256: { kty: "RSA", import: { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, verify: { name: "RSASSA-PKCS1-v1_5" } },
+    PS256: { kty: "RSA", import: { name: "RSA-PSS", hash: "SHA-256" }, verify: { name: "RSA-PSS", saltLength: 32 } },
+    ES256: { kty: "EC", crv: "P-256", import: { name: "ECDSA", namedCurve: "P-256" }, verify: { name: "ECDSA", hash: "SHA-256" } },
+    EdDSA: { kty: "OKP", crv: "Ed25519", import: { name: "Ed25519" }, verify: { name: "Ed25519" } }
+  };
+  const algorithm = algorithms[protectedHeader.alg];
+  if(!algorithm) throw new Error("Algorithme de session non accepté: "+String(protectedHeader.alg||"absent"));
+  const candidates=(await getJwks()).filter(k=>(!protectedHeader.kid||k.kid===protectedHeader.kid)&&k.kty===algorithm.kty&&(!algorithm.crv||k.crv===algorithm.crv)&&(!k.alg||k.alg===protectedHeader.alg)&&(!k.use||k.use==="sig"));
+  if(candidates.length!==1) throw new Error(candidates.length?"Clé de session ambiguë.":"Clé de session inconnue.");
+  const publicKey=await crypto.subtle.importKey("jwk",candidates[0],algorithm.import,false,["verify"]);
   const signed=new TextEncoder().encode(token[0]+"."+token[1]);
-  const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",publicKey,decodeBase64Url(token[2]),signed);
+  const valid=await crypto.subtle.verify(algorithm.verify,publicKey,decodeBase64Url(token[2]),signed);
   if(!valid) throw new Error("Signature de session invalide.");
   const now=Math.floor(Date.now()/1000);
   if(typeof payload.exp!=="number"||payload.exp<=now||(typeof payload.nbf==="number"&&payload.nbf>now)) throw new Error("Session étudiant expirée ou invalide.");
