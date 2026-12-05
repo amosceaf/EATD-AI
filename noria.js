@@ -28,6 +28,7 @@ function cleanAnswer(value){
  }).join('\n').replace(/^\s*[-*•▪◦‣]+\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 }
 window.eatdCleanText=cleanAnswer;
+window.eatdSpeakText=(text)=>speakAnswer(text);
 function voiceEnabled(){try{return localStorage.getItem('eatd_voice_enabled')!=='false'}catch{return true}}
 function detectSpeechLanguage(text){
  const s=String(text||'').slice(0,1800).toLowerCase();
