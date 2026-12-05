@@ -21,11 +21,14 @@ let history = [], authenticated = false, activeAgent = "";
 const localMode = () => ["localhost","127.0.0.1"].includes(window.location.hostname);
 const currentProfile = () => profiles[window.eatdCurrentEcue] || profiles.bureautique;
 function cleanAnswer(value){
- return String(value||'').replace(/\r/g,'').split('\n').map(line=>{
-  let s=line.trim().replace(/^#{1,6}\s*/,'').replace(/^[-*•▪◦‣]+\s*/,'').replace(/^\d+[.)、]\s*/,'');
-  s=s.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\*\*(.*?)\*\*/g,'$1').replace(/__(.*?)__/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/_(.*?)_/g,'$1').replace(/\*/g,'');
-  return s.replace(/[ \t]+$/,'');
- }).join('\n').replace(/^\s*[-*•▪◦‣]+\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+ let s=String(value??'').replace(/\r/g,'').replace(/[\u200B-\u200D\uFEFF]/g,'');
+ s=s.split('\n').map(line=>{
+  let x=line.trim().replace(/^#{1,6}\s*/,'').replace(/^(?:[-‐‑‒–—―﹘﹣－*•·▪◦‣⁃]+)\s*/,'');
+  x=x.replace(/^\(?\d{1,3}\)?\s*(?:[.)、:：]|[-‐‑‒–—])\s*/,'').replace(/^>+\s*/,'');
+  x=x.replace(/\*\*(.*?)\*\*/g,'$1').replace(/__(.*?)__/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/_(.*?)_/g,'$1').replace(/~~(.*?)~~/g,'$1');
+  return x.replace(/[*_~#|]+/g,'').replace(/[ \t]+$/,'');
+ }).filter(line=>line.trim()&&!/^[-‐‑‒–—―*•·▪◦‣]+$/.test(line));
+ return s.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
 window.eatdCleanText=cleanAnswer;
 window.eatdSpeakText=(text)=>speakAnswer(text);
@@ -42,7 +45,7 @@ function speakAnswer(text,force=false){
  if(!('speechSynthesis' in window)||(!force&&!voiceEnabled()))return;
  const cleaned=cleanAnswer(text);if(!cleaned)return;
  window.speechSynthesis.cancel();speechUtterance=new SpeechSynthesisUtterance(cleaned);
- speechUtterance.lang=detectSpeechLanguage(cleaned);speechUtterance.rate=0.94;
+ speechUtterance.lang=(window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR");speechUtterance.rate=0.94;
  const voices=window.speechSynthesis.getVoices();
  const voice=voices.find(v=>v.lang.toLowerCase()===speechUtterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(speechUtterance.lang.slice(0,2)));
  if(voice)speechUtterance.voice=voice;window.speechSynthesis.speak(speechUtterance);
