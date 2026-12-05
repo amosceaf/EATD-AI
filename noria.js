@@ -62,7 +62,7 @@ function getCourseContext(){if(!useCourse.checked)return "";try{const key=window
 function studentFirstName(){const raw=window.eatdUserProfile?.name||localStorage.getItem("eatd_profile_name")||"étudiant";const value=String(raw).includes("@")?String(raw).split("@")[0]:String(raw);return value.trim().split(/[\s._-]+/)[0]||"étudiant";}
 function greetingFor(key){const hour=new Date().getHours();if(key==="anglais"){if(hour>=5&&hour<12)return"Good morning";if(hour>=12&&hour<18)return"Good afternoon";return"Good evening";}return hour>=5&&hour<18?"Bonjour":"Bonsoir";}
 function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;history=[];if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris ta question ici…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
-function updateVisibility(){if(!panel||!view)return;panel.hidden=!view.classList.contains("active");if(!panel.hidden&&activeAgent!==(window.eatdCurrentEcue||"bureautique"))resetAgent();}
+function updateVisibility(){if(!panel||!view)return;panel.hidden=!view.classList.contains("active");if(!panel.hidden&&activeAgent!==(window.eatdCurrentEcue||"bureautique"))resetAgent();window.dispatchEvent(new Event("eatd-ecue-changed"));}
 // Commandes vocales : dictée et lecture des réponses.
 let recognition=null;
 function setupVoiceControls(){
@@ -86,7 +86,7 @@ function setupVoiceControls(){
  bar.append(mic,stop);bar.hidden=!voiceEnabled();form.insertAdjacentElement("afterend",bar);const updateVoiceLabels=()=>{const en=window.eatdCurrentEcue==="anglais";mic.textContent=en?"🎙️ Speak":"🎙️ Parler";mic.setAttribute("aria-label",en?"Dictate a question in English":"Dicter une question à l'assistant");stop.textContent=en?"⏹ Stop reading":"⏹ Arrêter la lecture";};updateVoiceLabels();window.addEventListener("eatd-ecue-changed",updateVoiceLabels);window.addEventListener("eatd-voice-setting-changed",()=>{bar.hidden=!voiceEnabled();});
 }
 setupVoiceControls();
-window.addEventListener("eatd-auth-ready",()=>{authenticated=true;});
+window.addEventListener("eatd-auth-ready",(event)=>{authenticated=true;window.eatdUserProfile=event.detail?.profile||window.eatdUserProfile;if(activeAgent)resetAgent();});
 window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentEcue||"bureautique",mode="guided_course"}={}){
  if(!message)throw new Error("La consigne envoyée à l'agent est vide.");
  if(!localMode()&&(!authenticated||!window.eatdGetAuthToken))throw new Error(agent==="anglais"?"Please sign in with your student account before using AVEN.":"Connectez-vous à votre compte étudiant avant d'utiliser les outils IA.");
