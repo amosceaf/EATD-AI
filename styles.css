@@ -321,3 +321,6 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 .noria-voice-button.recording{background:#fff0ef;border-color:#e8aaa5;color:#a13d36}
 .noria-stop-voice{color:#68758b}
 @media(max-width:640px){.noria-voice-controls{flex-wrap:wrap}.noria-voice-button{min-height:40px}}
+
+/* Respect the hidden state of the institutional sign-in gate. */
+.eatd-auth-gate[hidden]{display:none!important}
