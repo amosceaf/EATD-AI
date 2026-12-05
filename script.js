@@ -79,8 +79,8 @@ function renderInteractiveQuiz(panel,questions,title){
 async function runCourseActivity(button){
  const key=window.eatdCurrentEcue||current?.[0];if(!key){notify("Ouvrez d'abord un ECUE.");return}
  let saved=null;try{saved=JSON.parse(read("eatd_course_"+key,"null"))}catch{}
- if(!saved?.text?.trim()){const panel=$("#toolFeedback");panel.hidden=false;panel.textContent="Importez d'abord le support de cours (PDF, DOCX, TXT ou MD). L'agent pourra ensuite l'analyser.";return}
- const activity=button.dataset.tool;const panel=$("#toolFeedback");panel.hidden=false;panel.textContent="L'agent pédagogique analyse votre cours…";button.disabled=true;
+ if(!saved?.text?.trim()){const panel=$("#toolFeedback");panel.hidden=false;panel.textContent=key==="anglais"?"Please upload your course material (PDF, DOCX, TXT or MD) before starting. AVEN will then analyse it.":"Importez d'abord le support de cours (PDF, DOCX, TXT ou MD). L'agent pourra ensuite l'analyser.";return}
+ const activity=button.dataset.tool;const panel=$("#toolFeedback");panel.hidden=false;panel.textContent=key==="anglais"?"AVEN is analysing your course…":"L'agent pédagogique analyse votre cours…";button.disabled=true;
  const prompts={
  "résumer le cours":"Réalise un résumé clair, structuré et fidèle du cours. Présente les idées principales, les notions et définitions essentielles, les étapes ou mécanismes importants et une courte conclusion. N'invente aucune information absente du support.",
  "expliquer en détail":"Explique en détail le contenu du cours, notion par notion, avec des mots simples. Donne les définitions, le raisonnement, les liens entre les notions et signale les passages ambigus du support.",
@@ -92,13 +92,13 @@ async function runCourseActivity(button){
  try{
   if(typeof window.eatdAskAgent!=="function")throw new Error("L'agent pédagogique n'est pas encore initialisé. Rechargez la page puis réessayez.");
   const answer=await window.eatdAskAgent({message:prompts[activity]||activity,context:"SOURCE DE VÉRITÉ — questionnaire exclusivement fondé sur ce support. N’invente rien. Si une réponse n’est pas vérifiable dans le support, ne pose pas la question.\n\n"+saved.text.slice(0,12000),agent:key,mode:"guided_course"});
-  if(activity==="créer un QCM"||activity==="poser des questions"){const questions=parseInteractiveQuiz(answer);renderInteractiveQuiz(panel,questions,activity==="créer un QCM"?"QCM interactif":"Questions d’entraînement");if(window.eatdSpeakText)window.eatdSpeakText("Votre questionnaire est prêt. Sélectionnez une réponse pour chaque question.");}else{panel.classList.remove("interactive-quiz");panel.textContent=plainText(answer);if(window.eatdSpeakText)window.eatdSpeakText(plainText(answer));}
+  if(activity==="créer un QCM"||activity==="poser des questions"){const questions=parseInteractiveQuiz(answer);renderInteractiveQuiz(panel,questions,key==="anglais"?(activity==="créer un QCM"?"Interactive quiz":"Practice questions"):(activity==="créer un QCM"?"QCM interactif":"Questions d’entraînement"));if(window.eatdSpeakText)window.eatdSpeakText(key==="anglais"?"Your quiz is ready. Select one answer for each question.":"Votre questionnaire est prêt. Sélectionnez une réponse pour chaque question.");}else{panel.classList.remove("interactive-quiz");panel.textContent=plainText(answer);if(window.eatdSpeakText)window.eatdSpeakText(plainText(answer));}
   if(activity==="dialogue oral"){
    $("#oralQuiz").hidden=false;$("#oralQuestion").textContent=plainText(answer);if(window.eatdSpeakText)window.eatdSpeakText(plainText(answer));
-   const area=document.createElement("textarea");area.id="oralReply";area.rows=3;area.placeholder="Écris ta réponse ici…";
-   const sendReply=document.createElement("button");sendReply.type="button";sendReply.id="sendOralReply";sendReply.textContent="Envoyer ma réponse";
-   const voiceReply=document.createElement("button");voiceReply.type="button";voiceReply.id="oralVoiceReply";voiceReply.textContent="🎙️ Répondre à voix haute";
-   voiceReply.addEventListener("click",()=>{if(read("eatd_voice_enabled","true")==="false"){notify("Les fonctions vocales sont désactivées dans les paramètres.");return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notify("La dictée vocale nécessite Chrome ou Edge.");return}const rec=new SR();rec.lang=key==="anglais"?"en-GB":"fr-FR";rec.interimResults=false;rec.continuous=false;voiceReply.disabled=true;voiceReply.textContent="Écoute en cours…";rec.onresult=e=>{area.value=e.results?.[0]?.[0]?.transcript||""};rec.onerror=()=>notify("Microphone indisponible. Vérifiez son autorisation.");rec.onend=()=>{voiceReply.disabled=false;voiceReply.textContent="🎙️ Répondre à voix haute";if(area.value.trim())sendReply.click()};rec.start()});
+   const area=document.createElement("textarea");area.id="oralReply";area.rows=3;area.placeholder=key==="anglais"?"Write your answer in English…":"Écris ta réponse ici…";
+   const sendReply=document.createElement("button");sendReply.type="button";sendReply.id="sendOralReply";sendReply.textContent=key==="anglais"?"Submit my answer":"Envoyer ma réponse";
+   const voiceReply=document.createElement("button");voiceReply.type="button";voiceReply.id="oralVoiceReply";voiceReply.textContent=key==="anglais"?"🎙️ Speak your answer":"🎙️ Répondre à voix haute";
+   voiceReply.addEventListener("click",()=>{if(read("eatd_voice_enabled","true")==="false"){notify(key==="anglais"?"Voice features are disabled in settings.":"Les fonctions vocales sont désactivées dans les paramètres.");return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notify(key==="anglais"?"Voice typing requires Chrome or Edge.":"La dictée vocale nécessite Chrome ou Edge.");return}const rec=new SR();rec.lang=key==="anglais"?"en-GB":"fr-FR";rec.interimResults=false;rec.continuous=false;voiceReply.disabled=true;voiceReply.textContent=key==="anglais"?"Listening…":"Écoute en cours…";rec.onresult=e=>{area.value=e.results?.[0]?.[0]?.transcript||""};rec.onerror=()=>notify(key==="anglais"?"Microphone unavailable. Check its permissions.":"Microphone indisponible. Vérifiez son autorisation.");rec.onend=()=>{voiceReply.disabled=false;voiceReply.textContent="🎙️ Répondre à voix haute";if(area.value.trim())sendReply.click()};rec.start()});
    $("#oralAnswers").replaceChildren(area,voiceReply,sendReply);$("#oralNext").hidden=true;
    sendReply.addEventListener("click",async()=>{
     const reply=area.value.trim();if(!reply)return;
@@ -106,7 +106,7 @@ async function runCourseActivity(button){
     try{
      const follow=await window.eatdAskAgent({message:"Voici la réponse de l'étudiant à ta question précédente : "+reply+". Évalue précisément sa réponse, explique ce qui est juste ou à améliorer, puis pose UNE seule nouvelle question sur le cours. Poursuis le dialogue sans donner toutes les réponses.",context:saved.text.slice(0,12000)+"\n\nQuestion précédente de l'agent : "+plainText($("#oralQuestion").textContent),agent:key,mode:"guided_course"});
      $("#oralQuestion").textContent=plainText(follow);if(window.eatdSpeakText)window.eatdSpeakText(plainText(follow));area.value="";sendReply.disabled=false;sendReply.textContent="Envoyer ma réponse";
-    }catch(err){$("#oralQuestion").textContent=err.message||"Impossible de poursuivre le dialogue.";sendReply.disabled=false;sendReply.textContent="Réessayer"}
+    }catch(err){$("#oralQuestion").textContent=err.message||"Impossible de poursuivre le dialogue.";sendReply.disabled=false;sendReply.textContent=key==="anglais"?"Try again":"Réessayer"}
    });
   }
  }catch(error){panel.textContent=error.message||"Impossible d'analyser le cours pour le moment."}
