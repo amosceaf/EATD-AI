@@ -7,7 +7,7 @@ const messages = $("#noriaMessages"), form = $("#noriaForm"), input = $("#noriaI
 const send = $("#noriaSend"), mode = $("#noriaMode"), useCourse = $("#noriaUseCourse");
 const profiles = {
  algo:{name:"KYRO · Algorithmique",icon:"💻",welcome:"Je t'aide à comprendre les algorithmes, les variables, les conditions, les boucles et la logique de programmation."},
- anglais:{name:"AVEN · Anglais 1",icon:"🇬🇧",welcome:"I can help you practise English grammar, vocabulary, reading and communication. You can ask in French or English."},
+ anglais:{name:"AVEN · Anglais 1",icon:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",welcome:"I can help you practise English grammar, vocabulary, reading and communication. You can ask in French or English."},
  bureautique:{name:"NORIA · Bureautique",icon:"🖥️",welcome:"Je suis NORIA. Je peux t'aider avec Word, Excel, PowerPoint, les fichiers et les outils bureautiques."},
  droit:{name:"ORYX · Droit",icon:"⚖️",welcome:"Je t'aide à comprendre les notions juridiques, les règles de droit, les obligations et les principes fondamentaux. Je distingue les explications pédagogiques des conseils juridiques."},
  entrepreneuriat:{name:"INNOVEX · Entrepreneuriat",icon:"🏢",welcome:"Je t'accompagne dans la création d'entreprise, l'étude de marché, le modèle économique et la construction d'un projet."},
