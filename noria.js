@@ -23,7 +23,7 @@ const currentProfile = () => profiles[window.eatdCurrentEcue] || profiles.bureau
 function cleanAnswer(value){
  return String(value||'').replace(/\r/g,'').split('\n').map(line=>{
   let s=line.trim().replace(/^#{1,6}\s*/,'').replace(/^[-*•▪◦‣]+\s*/,'').replace(/^\d+[.)、]\s*/,'');
-  s=s.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\*\*(.*?)\*\*/g,'$1').replace(/__(.*?)__/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/_(.*?)_/g,'$1');
+  s=s.replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\*\*(.*?)\*\*/g,'$1').replace(/__(.*?)__/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/_(.*?)_/g,'$1').replace(/\*/g,'');
   return s.replace(/[ \t]+$/,'');
  }).join('\n').replace(/^\s*[-*•▪◦‣]+\s*$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
 }
