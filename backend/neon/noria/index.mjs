@@ -100,7 +100,7 @@ async function loadStudentContext(authUserId,agent,body){
     const previous=await pool.query("SELECT c.title,c.created_at,m.role,m.content,m.created_at AS message_at FROM (SELECT id,title,created_at FROM public.ai_conversations WHERE student_id=$1 AND ecue_id=$2 AND id<>$3 ORDER BY updated_at DESC LIMIT 3) c JOIN LATERAL (SELECT role,content,created_at FROM public.ai_messages WHERE conversation_id=c.id ORDER BY created_at DESC LIMIT 8) m ON TRUE ORDER BY c.created_at DESC,m.created_at ASC",[studentId,ecueId,conversationId]);
     recalledContext=previous.rows.map(row=>"["+new Date(row.created_at).toLocaleDateString("fr-FR")+" · "+(row.title||"Conversation")+"] "+row.role.toUpperCase()+": "+row.content).join("\n").slice(0,6500);
     if(!recalledContext&&Array.isArray(body.legacyHistory)){
-      recalledContext=body.legacyHistory.slice(-24).filter(x=>["user","assistant"].includes(x?.role)&&typeof x?.content==="string").map(x=>x.role.toUpperCase()+": "+x.content.slice(0,1200)).join("\n").slice(0,5000);
+      recalledContext=body.legacyHistory.slice(-6).filter(x=>["user","assistant"].includes(x?.role)&&typeof x?.content==="string").map(x=>x.role.toUpperCase()+": "+x.content.slice(0,600)).join("\n").slice(0,3600);
     }
   }
   return {studentId,ecueId,conversationId,historyRows,recalledContext};
