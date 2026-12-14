@@ -109,12 +109,12 @@ function addMessage(role, content, extraClass = "") {
 function getCourseContext(){if(!useCourse.checked)return "";try{const key=window.eatdCurrentEcue||"bureautique";const saved=JSON.parse(localStorage.getItem("eatd_course_"+key)||"null");return typeof saved?.text==="string"?saved.text.slice(0,12000):"";}catch{return "";}}
 function studentFirstName(){const raw=localStorage.getItem("eatd_profile_name")||window.eatdUserProfile?.name||"étudiant";const value=String(raw).includes("@")?String(raw).split("@")[0]:String(raw);return value.trim().split(/[\s._-]+/)[0]||"étudiant";}
 function greetingFor(key){const hour=new Date().getHours();if(key==="anglais"){if(hour>=5&&hour<12)return"Good morning";if(hour>=12&&hour<18)return"Good afternoon";return"Good evening";}return hour>=5&&hour<18?"Bonjour":"Bonsoir";}
-function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;history=[];activeConversationId=null;if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris à "+profile.name.split(" · ")[0]+"…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
+function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;history=[];activeConversationId=null;const historyList=document.getElementById("noriaHistoryList");if(historyList){historyList.hidden=true;historyList.replaceChildren();}if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris à "+profile.name.split(" · ")[0]+"…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
 
 async function historyRequest(action,extra={}){
  const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
  const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
- const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({action,agent:window.eatdCurrentEcue||"bureautique",...extra})});
+ const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({action,agent:agentKey,...extra})});
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||"Impossible de charger l'historique.");
  return payload;
@@ -130,16 +130,16 @@ function setupConversationHistory(){
   list.hidden=!list.hidden;if(list.hidden)return;
   list.replaceChildren();const loading=document.createElement("p");loading.className="noria-history-empty";loading.textContent="Chargement de vos conversations…";list.append(loading);
   try{
-   const data=await historyRequest("list_conversations");list.replaceChildren();
+   const data=await historyRequest("list_conversations",{},requestedAgent);if(requestedAgent!==(window.eatdCurrentEcue||"bureautique"))return;list.replaceChildren();
    if(!data.conversations?.length){const empty=document.createElement("p");empty.className="noria-history-empty";empty.textContent="Aucune ancienne conversation pour cet ECUE.";list.append(empty);return;}
    data.conversations.forEach(item=>{
     const button=document.createElement("button");button.type="button";button.className="noria-history-item";
     const title=document.createElement("strong");title.textContent=item.title||"Conversation sans titre";
     const preview=document.createElement("span");preview.textContent=String(item.preview||"").slice(0,100);
     const date=document.createElement("small");date.textContent=item.updated_at?new Date(item.updated_at).toLocaleString("fr-FR"):"";
-    button.append(title,preview,date);button.addEventListener("click",()=>openSavedConversation(item.id));list.append(button);
+    button.append(title,preview,date);button.addEventListener("click",()=>openSavedConversation(item.id,requestedAgent));list.append(button);
    });
-  }catch(error){list.replaceChildren();const failed=document.createElement("p");failed.className="noria-history-empty";failed.textContent=error.message;list.append(failed);}
+  }catch(error){if(requestedAgent!==(window.eatdCurrentEcue||"bureautique"))return;list.replaceChildren();const failed=document.createElement("p");failed.className="noria-history-empty";failed.textContent=error.message;list.append(failed);}
  });
  newButton.addEventListener("click",()=>{list.hidden=true;resetAgent();input?.focus();});
  async function openSavedConversation(id){
