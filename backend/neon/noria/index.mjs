@@ -4,7 +4,7 @@ async function queryDatabase(text, params = []) {
   const connection = new URL(DATABASE_URL);
   // Neon SQL-over-HTTP uses the endpoint's normal hostname, not the api.* host.
   // It also requires the non-pooled endpoint hostname.
-  connection.hostname = connection.hostname.replace(/-pooler(?=\\.)/, "");
+  connection.hostname = connection.hostname.replace("-pooler", "");
   const authenticatedConnectionString = connection.toString();
   const endpoint = "https://" + connection.hostname + "/sql";
   const response = await fetch(endpoint, {
