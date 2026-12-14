@@ -515,3 +515,15 @@ button:not(:disabled):active{transform:translateY(1px) scale(.985)}
 .assignment-grade span{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--muted,#64748b);}
 .assignment-grade strong{font-size:2rem;line-height:1.15;color:var(--text,#172033);font-weight:850;}
 .assignment-grade small{font-size:.82rem;color:var(--muted,#64748b);}
+
+/* Historique des conversations IA par ECUE */
+.noria-history-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.noria-history-button{border:1px solid var(--border,#dce3ef);background:var(--surface,#fff);color:var(--text,#26344b);border-radius:10px;padding:9px 13px;font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.noria-history-button:hover{border-color:var(--accent,#6b70d6);color:var(--accent,#6b70d6)}
+.noria-history-list{display:grid;grid-template-columns:1fr;gap:8px;flex-basis:100%;max-height:280px;overflow:auto;padding:8px;border:1px solid var(--border,#dce3ef);border-radius:12px;background:var(--surface,#fff)}
+.noria-history-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--border,#e5e9f1);background:var(--surface,#fff);border-radius:9px;padding:10px 12px;color:var(--text,#26344b);cursor:pointer}
+.noria-history-item strong{font-size:.9rem}
+.noria-history-item span,.noria-history-item small,.noria-history-empty{font-size:.78rem;color:var(--muted,#748096);overflow-wrap:anywhere}
+.noria-history-item:hover{border-color:var(--accent,#6b70d6)}
+.noria-history-empty{margin:4px;padding:8px}
+@media(max-width:600px){.noria-history-tools{gap:6px}.noria-history-button{font-size:.78rem;padding:8px 10px}}
