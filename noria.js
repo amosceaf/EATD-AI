@@ -155,7 +155,7 @@ form?.addEventListener("submit",async(event)=>{
  const message=input.value.trim(),agent=window.eatdCurrentEcue||"bureautique";
  if(!message||send.disabled)return;
  if(!localMode()&&(!authenticated||!window.eatdGetAuthToken)){addMessage("assistant",agent==="anglais"?"Please sign in with your student account to use AVEN.":"Connectez-vous à votre compte étudiant pour utiliser cet assistant.","error");return;}
- const legacyHistory=(()=>{try{const old=JSON.parse(localStorage.getItem("eatd_chat_history_"+agent)||"[]");return Array.isArray(old)?old.slice(-40):[];}catch{return [];}})();
+ const legacyHistory=(()=>{try{const old=JSON.parse(localStorage.getItem("eatd_chat_history_"+agent)||"[]");return Array.isArray(old)?old.slice(-6).map(x=>({role:x?.role,content:String(x?.content||"").slice(0,600)})):[];}catch{return [];}})();
  history.push({role:"user",content:message});
  addMessage("user",message);input.value="";
  const controller=new AbortController(),request={agent,controller};activeRequest=request;
