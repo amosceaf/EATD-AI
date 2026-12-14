@@ -2,12 +2,16 @@ const DATABASE_URL = process.env.DATABASE_URL || "";
 async function queryDatabase(text, params = []) {
   if (!DATABASE_URL) throw new Error("La connexion Neon DATABASE_URL n'est pas configurée.");
   const connection = new URL(DATABASE_URL);
-  const endpoint = "https://" + connection.hostname.replace(/^[^.]+\./, "api.") + "/sql";
+  // Neon SQL-over-HTTP uses the endpoint's normal hostname, not the api.* host.
+  // It also requires the non-pooled endpoint hostname.
+  connection.hostname = connection.hostname.replace(/-pooler(?=\\.)/, "");
+  const authenticatedConnectionString = connection.toString();
+  const endpoint = "https://" + connection.hostname + "/sql";
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Neon-Connection-String": DATABASE_URL,
+      "Neon-Connection-String": authenticatedConnectionString,
       "Neon-Raw-Text-Output": "true",
       "Neon-Array-Mode": "true"
     },
