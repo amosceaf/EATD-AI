@@ -667,3 +667,18 @@ body.theme-dark .assignment-result *,
 body.theme-dark #assignmentResult *,
 body.theme-dark .noria-panel *,
 body.theme-dark .tool-feedback *{text-shadow:none}
+
+
+/* Thème sombre : continuité du fond jusqu'au bas de page */
+html:has(body.theme-dark),
+body.theme-dark,
+body.theme-dark .layout,
+body.theme-dark .main,
+body.theme-dark .page,
+body.theme-dark footer{
+  background-color:#171827!important;
+}
+body.theme-dark footer{
+  color:#aeb2c7!important;
+  border-top-color:#3b3d55!important;
+}
