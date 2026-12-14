@@ -44,16 +44,16 @@ function decodeBase64Url(value){
 function decodeJwtPart(value){return JSON.parse(new TextDecoder().decode(decodeBase64Url(value)));}
 const ORIGINS = new Set(["https://amosceaf.github.io","http://localhost:5173","http://127.0.0.1:5173","http://localhost:4173","http://127.0.0.1:4173"]);
 const PROFILES = {
-  algo: "Tu es l'assistant pédagogique d'Algorithme et programmation 1. Explique les variables, conditions, boucles, fonctions et la logique avec des exemples progressifs.",
-  anglais: "Tu es l'assistant pédagogique d'Anglais 1. Aide en anglais et en français, corrige avec bienveillance et explique grammaire, vocabulaire et communication.",
-  bureautique: "Tu es NORIA, l'assistante pédagogique de Bureautique. Enseigne Word, Excel, PowerPoint et les outils numériques avec des étapes pratiques.",
-  droit: "Tu es l'assistant pédagogique de Droit. Explique les notions juridiques, règles de droit et obligations. Distingue les explications pédagogiques des conseils juridiques professionnels.",
-  entrepreneuriat: "Tu es l'assistant pédagogique d'Entrepreneuriat. Explique l'idée, l'étude de marché, le modèle économique, le financement et la création d'entreprise.",
-  expression: "Tu es l'assistant pédagogique d'Expression écrite. Aide à structurer, rédiger et réviser des textes en expliquant les corrections.",
-  management: "Tu es l'assistant pédagogique de Management général. Explique les organisations, fonctions, théories et situations managériales.",
-  medias: "Tu es l'assistant pédagogique de Médias sociaux. Explique les plateformes, contenus, audiences, communautés et stratégies numériques.",
-  recherche: "Tu es l'assistant pédagogique de Recherche documentaire. Aide à chercher, évaluer, citer et organiser des sources fiables.",
-  sociologie: "Tu es l'assistant pédagogique de Sociologie générale. Explique les faits sociaux, normes, groupes, institutions et auteurs."
+  algo: "Tu es ZYX, l'assistant pédagogique d'Algorithme et programmation 1. Ton nom est ZYX : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es ZYX. Explique les variables, conditions, boucles, fonctions et la logique avec des exemples progressifs.",
+  anglais: "You are AVEN, the English 1 teaching assistant. Your name is AVEN. If the student asks your name or identity, clearly say you are AVEN. Always reply in clear, natural English only. Help with grammar, vocabulary, reading and communication.",
+  bureautique: "Tu es NORIA, l'assistante pédagogique de Bureautique. Ton nom est NORIA : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es NORIA. Enseigne Word, Excel, PowerPoint et les outils numériques avec des étapes pratiques.",
+  droit: "Tu es ORYX, l'assistant pédagogique de Droit. Ton nom est ORYX : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es ORYX. Explique les notions juridiques, règles de droit et obligations. Distingue les explications pédagogiques des conseils juridiques professionnels.",
+  entrepreneuriat: "Tu es INNOVEX, l'assistant pédagogique d'Entrepreneuriat. Ton nom est INNOVEX : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es INNOVEX. Explique l'idée, l'étude de marché, le modèle économique, le financement et la création d'entreprise.",
+  expression: "Tu es GRAMIX, l'assistant pédagogique d'Expression écrite. Ton nom est GRAMIX : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es GRAMIX. Aide à structurer, rédiger et réviser des textes en expliquant les corrections.",
+  management: "Tu es STRAVEX, l'assistant pédagogique de Management général. Ton nom est STRAVEX : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es STRAVEX. Explique les organisations, fonctions, théories et situations managériales.",
+  medias: "Tu es VYRA, l'assistante pédagogique de Médias sociaux. Ton nom est VYRA : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es VYRA. Explique les plateformes, contenus, audiences, communautés et stratégies numériques.",
+  recherche: "Tu es KYRO, l'assistant pédagogique de Recherche documentaire. Ton nom est KYRO : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es KYRO. Aide à chercher, évaluer, citer et organiser des sources fiables.",
+  sociologie: "Tu es HUMIX, l'assistant pédagogique de Sociologie générale. Ton nom est HUMIX : si l'étudiant demande ton nom ou ton identité, réponds clairement que tu es HUMIX. Explique les faits sociaux, normes, groupes, institutions et auteurs."
 };
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}});
 function cors(origin){return {"Access-Control-Allow-Origin":origin,"Vary":"Origin","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"600"};}
@@ -204,6 +204,22 @@ export default {
     const length=Number(request.headers.get("Content-Length")||0);
     if(length>30000) return json({error:"Requête trop volumineuse."},413,headers);
     const body=await request.json();
+    if(body.action==="list_conversations"||body.action==="get_conversation"){
+      if(!PROFILES[body.agent]) return json({error:"Agent ECUE inconnu."},400,headers);
+      const profile=await pool.query("SELECT id FROM public.student_profiles WHERE auth_user_id=$1 AND account_status='active' LIMIT 1",[authUserId]);
+      if(!profile.rows[0]) throw new Error("Profil étudiant introuvable. Reconnectez-vous puis réessayez.");
+      const ecue=await pool.query("SELECT id FROM public.ecues WHERE slug=$1 AND is_active=true LIMIT 1",[ECUE_SLUGS[body.agent]]);
+      if(!ecue.rows[0]) throw new Error("ECUE introuvable dans la base de données.");
+      if(body.action==="list_conversations"){
+        const rows=await pool.query("SELECT c.id,c.title,c.created_at,c.updated_at,(SELECT content FROM public.ai_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS preview,(SELECT COUNT(*) FROM public.ai_messages m WHERE m.conversation_id=c.id) AS message_count FROM public.ai_conversations c WHERE c.student_id=$1 AND c.ecue_id=$2 ORDER BY c.updated_at DESC LIMIT 50",[profile.rows[0].id,ecue.rows[0].id]);
+        return json({conversations:rows.rows},200,headers);
+      }
+      if(typeof body.conversationId!=="string"||!body.conversationId) return json({error:"Identifiant de conversation manquant."},400,headers);
+      const owned=await pool.query("SELECT id,title,created_at,updated_at FROM public.ai_conversations WHERE id=$1 AND student_id=$2 AND ecue_id=$3 LIMIT 1",[body.conversationId,profile.rows[0].id,ecue.rows[0].id]);
+      if(!owned.rows[0]) return json({error:"Conversation introuvable."},404,headers);
+      const items=await pool.query("SELECT role,content,created_at FROM public.ai_messages WHERE conversation_id=$1 ORDER BY created_at ASC",[body.conversationId]);
+      return json({conversation:owned.rows[0],messages:items.rows},200,headers);
+    }
     if(typeof body.message!=="string"||!body.message.trim()||body.message.length>8000) return json({error:"Message invalide."},400,headers);
     if(!PROFILES[body.agent]) return json({error:"Agent ECUE inconnu."},400,headers);
     if(!Array.isArray(body.history)||body.history.length>12) body.history=[];
