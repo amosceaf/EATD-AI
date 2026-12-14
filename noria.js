@@ -17,7 +17,7 @@ const profiles = {
  recherche:{name:"ZYX · Recherche documentaire",icon:"📚",welcome:"Je t'aide à formuler une recherche, identifier des sources fiables, évaluer l'information et construire une bibliographie."},
  sociologie:{name:"HUMYX · Sociologie générale",icon:"👥",welcome:"Je t'aide à analyser les faits sociaux, les groupes, les normes, les institutions et les dynamiques collectives."}
 };
-let historiesByAgent = Object.create(null), history = [], authenticated = false, activeAgent = "", activeRequest = null;
+let history = [], authenticated = false, activeAgent = "", activeRequest = null, activeConversationId = null;
 const localMode = () => ["localhost","127.0.0.1"].includes(window.location.hostname);
 const currentProfile = () => profiles[window.eatdCurrentEcue] || profiles.bureautique;
 function cleanAnswer(value){
@@ -109,8 +109,7 @@ function addMessage(role, content, extraClass = "") {
 function getCourseContext(){if(!useCourse.checked)return "";try{const key=window.eatdCurrentEcue||"bureautique";const saved=JSON.parse(localStorage.getItem("eatd_course_"+key)||"null");return typeof saved?.text==="string"?saved.text.slice(0,12000):"";}catch{return "";}}
 function studentFirstName(){const raw=localStorage.getItem("eatd_profile_name")||window.eatdUserProfile?.name||"étudiant";const value=String(raw).includes("@")?String(raw).split("@")[0]:String(raw);return value.trim().split(/[\s._-]+/)[0]||"étudiant";}
 function greetingFor(key){const hour=new Date().getHours();if(key==="anglais"){if(hour>=5&&hour<12)return"Good morning";if(hour>=12&&hour<18)return"Good afternoon";return"Good evening";}return hour>=5&&hour<18?"Bonjour":"Bonsoir";}
-function saveAgentHistory(key){try{localStorage.setItem("eatd_chat_history_"+key,JSON.stringify((historiesByAgent[key]||[]).slice(-40)));}catch{}}
-function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;try{historiesByAgent[key]=JSON.parse(localStorage.getItem("eatd_chat_history_"+key)||"[]");if(!Array.isArray(historiesByAgent[key]))historiesByAgent[key]=[]}catch{historiesByAgent[key]=[]}history=historiesByAgent[key];if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris ta question ici…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();if(!history.length){const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}else history.forEach(item=>addMessage(item.role,item.content,item.error?"error":""));}}
+function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;history=[];activeConversationId=null;if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris ta question ici…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
 function updateVisibility(){if(!panel||!view)return;panel.hidden=!view.classList.contains("active");if(!panel.hidden&&activeAgent!==(window.eatdCurrentEcue||"bureautique"))resetAgent();window.dispatchEvent(new Event("eatd-ecue-changed"));}
 // Commandes vocales : dictée et lecture des réponses.
 let recognition=null;
@@ -141,7 +140,7 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
  if(!localMode()&&(!authenticated||!window.eatdGetAuthToken))throw new Error(agent==="anglais"?"Please sign in with your student account before using AVEN.":"Connectez-vous à votre compte étudiant avant d'utiliser les outils IA.");
  const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
  const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
- const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({message:(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message,history:[],mode,context:String(context||"").slice(0,14000),agent})});
+ const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:false,message:(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message,history:[],mode,context:String(context||"").slice(0,14000),agent})});
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");
  const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'agent n'a pas retourné de réponse.");
@@ -150,15 +149,14 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
 
 window.addEventListener("eatd-ecue-changed",updateVisibility);
 const observer=new MutationObserver(updateVisibility);if(view)observer.observe(view,{attributes:true,attributeFilter:["class"]});if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});updateVisibility();
-window.addEventListener("eatd-ecue-open",()=>{if(activeRequest){activeRequest.controller.abort();activeRequest=null;}if(send){send.disabled=false;send.innerHTML=(window.eatdCurrentEcue==="anglais"?"Send":"Envoyer")+' <span>➤</span>';}});
+window.addEventListener("eatd-ecue-open",()=>{if(activeRequest){activeRequest.controller.abort();activeRequest=null;}resetAgent();if(send){send.disabled=false;send.innerHTML=(window.eatdCurrentEcue==="anglais"?"Send":"Envoyer")+' <span>➤</span>';}});
 form?.addEventListener("submit",async(event)=>{
  event.preventDefault();
  const message=input.value.trim(),agent=window.eatdCurrentEcue||"bureautique";
  if(!message||send.disabled)return;
  if(!localMode()&&(!authenticated||!window.eatdGetAuthToken)){addMessage("assistant",agent==="anglais"?"Please sign in with your student account to use AVEN.":"Connectez-vous à votre compte étudiant pour utiliser cet assistant.","error");return;}
- if(!historiesByAgent[agent])historiesByAgent[agent]=history;
- const agentHistory=historiesByAgent[agent],previous=agentHistory.slice(-12);
- agentHistory.push({role:"user",content:message});history=agentHistory;saveAgentHistory(agent);
+ const legacyHistory=(()=>{try{const old=JSON.parse(localStorage.getItem("eatd_chat_history_"+agent)||"[]");return Array.isArray(old)?old.slice(-40):[];}catch{return [];}})();
+ history.push({role:"user",content:message});
  addMessage("user",message);input.value="";
  const controller=new AbortController(),request={agent,controller};activeRequest=request;
  send.disabled=true;send.textContent=agent==="anglais"?"AVEN is thinking…":"L'assistant réfléchit…";
@@ -168,12 +166,13 @@ form?.addEventListener("submit",async(event)=>{
   if(controller.signal.aborted)throw new DOMException("Request aborted","AbortError");
   const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
   const prompt=(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message;
-  const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,signal:controller.signal,body:JSON.stringify({message:prompt,history:previous,mode:mode.value,context:getCourseContext(),agent})});
+  const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,signal:controller.signal,body:JSON.stringify({message:prompt,history:[],mode:mode.value,context:getCourseContext(),agent,persist:true,conversationId:activeConversationId,legacyHistory})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||payload.detail||(agent==="anglais"?"The AI service is temporarily unavailable.":"Le service IA est temporairement indisponible."));
   const answer=String(payload.answer||"").trim();if(!answer)throw new Error(agent==="anglais"?"The assistant did not return an answer.":"L'assistant n'a pas retourné de réponse.");
-  agentHistory.push({role:"assistant",content:answer});saveAgentHistory(agent);
-  if(activeAgent===agent&&window.eatdCurrentEcue===agent){history=agentHistory;addMessage("assistant",answer);speakAnswer(answer);}
+  if(payload.conversationId)activeConversationId=payload.conversationId;
+  history.push({role:"assistant",content:answer});
+  if(activeAgent===agent&&window.eatdCurrentEcue===agent){addMessage("assistant",answer);speakAnswer(answer);}
  }catch(error){
   const aborted=error?.name==="AbortError";
   if(activeAgent===agent&&window.eatdCurrentEcue===agent)addMessage("assistant",aborted?(agent==="anglais"?"The request timed out or was cancelled. Please send your question again.":"La requête a expiré ou a été annulée. Vous pouvez renvoyer votre question."):(error.message||(agent==="anglais"?"Something went wrong. Please try again.":"Une erreur est survenue. Réessayez.")),"error");
