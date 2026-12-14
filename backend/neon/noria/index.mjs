@@ -1,6 +1,25 @@
-import pg from "pg";
-const { Pool } = pg;
-const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 5 }) : null;
+const DATABASE_URL = process.env.DATABASE_URL || "";
+async function queryDatabase(text, params = []) {
+  if (!DATABASE_URL) throw new Error("La connexion Neon DATABASE_URL n'est pas configurée.");
+  const connection = new URL(DATABASE_URL);
+  const endpoint = "https://" + connection.hostname.replace(/^[^.]+\./, "api.") + "/sql";
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Neon-Connection-String": DATABASE_URL,
+      "Neon-Raw-Text-Output": "true",
+      "Neon-Array-Mode": "true"
+    },
+    body: JSON.stringify({ query: text, params })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || "Erreur SQL Neon (HTTP " + response.status + ").");
+  const fields = Array.isArray(result.fields) ? result.fields : [];
+  const rows = Array.isArray(result.rows) ? result.rows.map(row => Object.fromEntries(fields.map((field, index) => [field.name, row[index]]))) : [];
+  return { rows, rowCount: result.rowCount ?? rows.length };
+}
+const pool = { query: queryDatabase };
 const AUTH_JWKS_URL = process.env.NEON_AUTH_JWKS_URL;
 let jwksCache = { keys: null, expires: 0 };
 async function getJwks(){
