@@ -6,7 +6,7 @@ const avatar = $("#noriaAvatar"), heading = $("#noriaTitle"), kicker = $(".noria
 const messages = $("#noriaMessages"), form = $("#noriaForm"), input = $("#noriaInput");
 const send = $("#noriaSend"), mode = $("#noriaMode"), useCourse = $("#noriaUseCourse");
 const profiles = {
- algo:{name:"KYRO · Algorithmique",icon:"💻",welcome:"Je t'aide à comprendre les algorithmes, les variables, les conditions, les boucles et la logique de programmation."},
+ algo:{name:"ZYX · Algorithmique",icon:"💻",welcome:"Je t'aide à comprendre les algorithmes, les variables, les conditions, les boucles et la logique de programmation."},
  anglais:{name:"AVEN · Anglais 1",icon:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",welcome:"I can help you practise English grammar, vocabulary, reading and communication. You can ask questions only in English."},
  bureautique:{name:"NORIA · Bureautique",icon:"🖥️",welcome:"Je suis NORIA. Je peux t'aider avec Word, Excel, PowerPoint, les fichiers et les outils bureautiques."},
  droit:{name:"ORYX · Droit",icon:"⚖️",welcome:"Je t'aide à comprendre les notions juridiques, les règles de droit, les obligations et les principes fondamentaux. Je distingue les explications pédagogiques des conseils juridiques."},
@@ -14,7 +14,7 @@ const profiles = {
  expression:{name:"GRAMIX · Expression écrite",icon:"✍️",welcome:"Je t'aide à structurer tes idées, améliorer tes phrases, organiser un texte et maîtriser les règles de l'expression écrite."},
  management:{name:"STRAVEX · Management général",icon:"📊",welcome:"Je t'aide à comprendre les organisations, les fonctions du management, la coordination et le travail en équipe."},
  medias:{name:"VYRA · Médias sociaux",icon:"📱",welcome:"Je t'aide à comprendre les plateformes sociales, les stratégies de contenu, les communautés et la communication numérique."},
- recherche:{name:"ZYX · Recherche documentaire",icon:"📚",welcome:"Je t'aide à formuler une recherche, identifier des sources fiables, évaluer l'information et construire une bibliographie."},
+ recherche:{name:"KYRO · Recherche documentaire",icon:"📚",welcome:"Je t'aide à formuler une recherche, identifier des sources fiables, évaluer l'information et construire une bibliographie."},
  sociologie:{name:"HUMYX · Sociologie générale",icon:"👥",welcome:"Je t'aide à analyser les faits sociaux, les groupes, les normes, les institutions et les dynamiques collectives."}
 };
 let history = [], authenticated = false, activeAgent = "", activeRequest = null, activeConversationId = null;
@@ -109,7 +109,51 @@ function addMessage(role, content, extraClass = "") {
 function getCourseContext(){if(!useCourse.checked)return "";try{const key=window.eatdCurrentEcue||"bureautique";const saved=JSON.parse(localStorage.getItem("eatd_course_"+key)||"null");return typeof saved?.text==="string"?saved.text.slice(0,12000):"";}catch{return "";}}
 function studentFirstName(){const raw=localStorage.getItem("eatd_profile_name")||window.eatdUserProfile?.name||"étudiant";const value=String(raw).includes("@")?String(raw).split("@")[0]:String(raw);return value.trim().split(/[\s._-]+/)[0]||"étudiant";}
 function greetingFor(key){const hour=new Date().getHours();if(key==="anglais"){if(hour>=5&&hour<12)return"Good morning";if(hour>=12&&hour<18)return"Good afternoon";return"Good evening";}return hour>=5&&hour<18?"Bonjour":"Bonsoir";}
-function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;history=[];activeConversationId=null;if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris ta question ici…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
+function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=currentProfile(),student=studentFirstName();activeAgent=key;history=[];activeConversationId=null;if(input)input.placeholder=key==="anglais"?"Ask AVEN a question in English…":"Écris à "+profile.name.split(" · ")[0]+"…";if(avatar)avatar.textContent=profile.icon;if(heading)heading.textContent=profile.name;if(kicker)kicker.textContent="ASSISTANT PÉDAGOGIQUE IA";if(messages){messages.replaceChildren();const welcome=document.createElement("div");welcome.className="noria-welcome";const strong=document.createElement("b");strong.textContent=greetingFor(key)+" "+student+".";const p=document.createElement("p");p.textContent=profile.welcome;welcome.append(strong,p);messages.appendChild(welcome);}}
+
+async function historyRequest(action,extra={}){
+ const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
+ const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({action,agent:window.eatdCurrentEcue||"bureautique",...extra})});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||"Impossible de charger l'historique.");
+ return payload;
+}
+function setupConversationHistory(){
+ if(!form||document.getElementById("noriaHistoryTools"))return;
+ const tools=document.createElement("div");tools.id="noriaHistoryTools";tools.className="noria-history-tools";
+ const historyButton=document.createElement("button");historyButton.type="button";historyButton.className="noria-history-button";historyButton.textContent="◷ Historique des conversations";
+ const newButton=document.createElement("button");newButton.type="button";newButton.className="noria-history-button";newButton.textContent="＋ Nouvelle conversation";
+ const list=document.createElement("div");list.id="noriaHistoryList";list.className="noria-history-list";list.hidden=true;
+ tools.append(historyButton,newButton,list);messages.insertAdjacentElement("beforebegin",tools);
+ historyButton.addEventListener("click",async()=>{
+  list.hidden=!list.hidden;if(list.hidden)return;
+  list.replaceChildren();const loading=document.createElement("p");loading.className="noria-history-empty";loading.textContent="Chargement de vos conversations…";list.append(loading);
+  try{
+   const data=await historyRequest("list_conversations");list.replaceChildren();
+   if(!data.conversations?.length){const empty=document.createElement("p");empty.className="noria-history-empty";empty.textContent="Aucune ancienne conversation pour cet ECUE.";list.append(empty);return;}
+   data.conversations.forEach(item=>{
+    const button=document.createElement("button");button.type="button";button.className="noria-history-item";
+    const title=document.createElement("strong");title.textContent=item.title||"Conversation sans titre";
+    const preview=document.createElement("span");preview.textContent=String(item.preview||"").slice(0,100);
+    const date=document.createElement("small");date.textContent=item.updated_at?new Date(item.updated_at).toLocaleString("fr-FR"):"";
+    button.append(title,preview,date);button.addEventListener("click",()=>openSavedConversation(item.id));list.append(button);
+   });
+  }catch(error){list.replaceChildren();const failed=document.createElement("p");failed.className="noria-history-empty";failed.textContent=error.message;list.append(failed);}
+ });
+ newButton.addEventListener("click",()=>{list.hidden=true;resetAgent();input?.focus();});
+ async function openSavedConversation(id){
+  try{
+   const data=await historyRequest("get_conversation",{conversationId:id});
+   activeConversationId=id;history=(data.messages||[]).filter(x=>["user","assistant"].includes(x.role)).map(x=>({role:x.role,content:x.content}));
+   messages.replaceChildren();
+   history.forEach(item=>addMessage(item.role,item.content));
+   if(!history.length){const empty=document.createElement("div");empty.className="noria-history-empty";empty.textContent="Cette conversation ne contient aucun message.";messages.append(empty);}
+   list.hidden=true;
+  }catch(error){addMessage("assistant",error.message,"error");}
+ }
+}
+setupConversationHistory();
 function updateVisibility(){if(!panel||!view)return;panel.hidden=!view.classList.contains("active");if(!panel.hidden&&activeAgent!==(window.eatdCurrentEcue||"bureautique"))resetAgent();window.dispatchEvent(new Event("eatd-ecue-changed"));}
 // Commandes vocales : dictée et lecture des réponses.
 let recognition=null;
@@ -143,7 +187,7 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
  const legacyHistory=(()=>{try{const old=JSON.parse(localStorage.getItem("eatd_chat_history_"+agent)||"[]");return Array.isArray(old)?old.slice(-6).map(x=>({role:x?.role,content:String(x?.content||"").slice(0,600)})):[];}catch{return [];}})();
  let response;
  try{
-  response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
+  response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
  }catch(error){throw new Error(agent==="anglais"?"Unable to reach the EATD AI server. Check your connection and try again.":"Impossible de joindre le serveur EATD AI. Vérifiez votre connexion Internet puis réessayez.");}
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");
@@ -170,7 +214,7 @@ form?.addEventListener("submit",async(event)=>{
   const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
   if(controller.signal.aborted)throw new DOMException("Request aborted","AbortError");
   const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
-  const prompt=(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message;
+  const prompt=(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message;
   const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,signal:controller.signal,body:JSON.stringify({message:prompt,history:[],mode:mode.value,context:getCourseContext(),agent,persist:true,conversationId:activeConversationId,legacyHistory})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||payload.detail||(agent==="anglais"?"The AI service is temporarily unavailable.":"Le service IA est temporairement indisponible."));
