@@ -140,10 +140,15 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
  if(!localMode()&&(!authenticated||!window.eatdGetAuthToken))throw new Error(agent==="anglais"?"Please sign in with your student account before using AVEN.":"Connectez-vous à votre compte étudiant avant d'utiliser les outils IA.");
  const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
  const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
- const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:false,message:(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message,history:[],mode,context:String(context||"").slice(0,14000),agent})});
+ const legacyHistory=(()=>{try{const old=JSON.parse(localStorage.getItem("eatd_chat_history_"+agent)||"[]");return Array.isArray(old)?old.slice(-6).map(x=>({role:x?.role,content:String(x?.content||"").slice(0,600)})):[];}catch{return [];}})();
+ let response;
+ try{
+  response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"You are AVEN, the English 1 teaching assistant. ENGLISH ONLY, always. Reply only in clear, natural English. Never use French or translate into French. If the student writes in French, politely ask in English for an English attempt.":"You are a French-language teaching assistant. FRENCH ONLY, always. Reply only in clear French.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
+ }catch(error){throw new Error(agent==="anglais"?"Unable to reach the EATD AI server. Check your connection and try again.":"Impossible de joindre le serveur EATD AI. Vérifiez votre connexion Internet puis réessayez.");}
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");
  const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'agent n'a pas retourné de réponse.");
+ if(payload.conversationId)activeConversationId=payload.conversationId;
  return answer;
 };
 
