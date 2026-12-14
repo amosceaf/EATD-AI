@@ -527,3 +527,143 @@ button:not(:disabled):active{transform:translateY(1px) scale(.985)}
 .noria-history-item:hover{border-color:var(--accent,#6b70d6)}
 .noria-history-empty{margin:4px;padding:8px}
 @media(max-width:600px){.noria-history-tools{gap:6px}.noria-history-button{font-size:.78rem;padding:8px 10px}}
+
+
+/* EATD AI — harmonisation complète du thème sombre (correction + assistants IA) */
+body.theme-dark{
+  color-scheme:dark;
+  --paper:#171827;--ink:#f0eff8;--line:#3b3d55;
+  --text:#f0eff8;--muted:#b4b8ca;--border:#41445d;
+  --surface:#222438;--accent:#a99aff;
+}
+body.theme-dark .assignment-result,
+body.theme-dark .assignment-error,
+body.theme-dark .assignment-ai-review,
+body.theme-dark .assignment-grade,
+body.theme-dark #assignmentResult,
+body.theme-dark .assignment-result-head,
+body.theme-dark .assignment-actions,
+body.theme-dark .assignment-upload,
+body.theme-dark .assignment-panel,
+body.theme-dark .assignment-card{
+  background:#222438!important;color:#f0eff8!important;border-color:#41445d!important;
+}
+body.theme-dark .assignment-result h3,
+body.theme-dark .assignment-result h4,
+body.theme-dark .assignment-result b,
+body.theme-dark .assignment-result strong,
+body.theme-dark .assignment-error b,
+body.theme-dark .assignment-ai-review,
+body.theme-dark .assignment-grade strong,
+body.theme-dark .assignment-grade span,
+body.theme-dark .assignment-grade small,
+body.theme-dark .assignment-note,
+body.theme-dark .assignment-disclaimer,
+body.theme-dark .assignment-error p,
+body.theme-dark .assignment-suggestions,
+body.theme-dark .assignment-clean{
+  color:#e9e8f4!important;
+}
+body.theme-dark .assignment-count{background:#373052!important;color:#d9ceff!important}
+body.theme-dark .assignment-error{background:#292c43!important}
+body.theme-dark .assignment-actions button,
+body.theme-dark #assignmentResult button{
+  color:#f7f5ff!important;border-color:#555a78!important;
+}
+body.theme-dark .assignment-actions .primary-action,
+body.theme-dark #correctAssignment{
+  background:#6655b5!important;color:#fff!important;border-color:#8878d5!important;
+}
+body.theme-dark .assignment-actions .secondary-action,
+body.theme-dark #viewAssignmentErrors,
+body.theme-dark #fixAssignmentErrors{
+  background:#30334d!important;color:#f0eff8!important;
+}
+body.theme-dark .assignment-result input,
+body.theme-dark .assignment-result textarea,
+body.theme-dark .assignment-result select,
+body.theme-dark #assignmentResult input,
+body.theme-dark #assignmentResult textarea,
+body.theme-dark #assignmentResult select{
+  background:#191c30!important;color:#f4f2ff!important;border-color:#50536e!important;
+}
+body.theme-dark .noria-panel{
+  background:#1b1e32!important;color:#f0eff8!important;border-color:#41445d!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.24)!important;
+}
+body.theme-dark .noria-header{border-bottom-color:#41445d!important}
+body.theme-dark .noria-header h2,
+body.theme-dark .noria-header p,
+body.theme-dark .noria-kicker,
+body.theme-dark .noria-controls,
+body.theme-dark .noria-controls label,
+body.theme-dark .noria-footnote{color:#e4e3f0!important}
+body.theme-dark .noria-controls select,
+body.theme-dark .noria-form textarea,
+body.theme-dark #noriaInput{
+  background:#171a2b!important;color:#f6f4ff!important;border-color:#4a4d68!important;
+}
+body.theme-dark .noria-form textarea::placeholder,
+body.theme-dark #noriaInput::placeholder{color:#a7abc0!important;opacity:1}
+body.theme-dark .noria-messages{
+  background:#141727!important;color:#f0eff8!important;border-color:#41445d!important;
+}
+body.theme-dark .noria-welcome,
+body.theme-dark .noria-message.assistant{
+  background:#272a43!important;color:#f3f1fc!important;border-color:#464a66!important;
+}
+body.theme-dark .noria-welcome b,
+body.theme-dark .noria-welcome p,
+body.theme-dark .noria-message-content{color:#f0eff8!important}
+body.theme-dark .noria-welcome p{color:#c4c7d8!important}
+body.theme-dark .noria-message.user{
+  background:#405b91!important;color:#fff!important;border-color:#607bb3!important;
+}
+body.theme-dark .noria-message.error{
+  background:#422b36!important;color:#ffdce0!important;border-color:#89515c!important;
+}
+body.theme-dark .noria-message-avatar{background:#3a3e5a!important;color:#fff!important}
+body.theme-dark .noria-form button,
+body.theme-dark #noriaSend{
+  background:#536da8!important;color:#fff!important;border:1px solid #718bc6!important;
+}
+body.theme-dark .noria-form button:disabled{opacity:.58}
+body.theme-dark .noria-history-button,
+body.theme-dark .noria-history-list,
+body.theme-dark .noria-history-item{
+  background:#242740!important;color:#f0eff8!important;border-color:#464a66!important;
+}
+body.theme-dark .noria-history-item span,
+body.theme-dark .noria-history-item small,
+body.theme-dark .noria-history-empty{color:#c1c5d8!important}
+body.theme-dark .noria-voice-button{
+  background:#292d48!important;color:#f1efff!important;border-color:#505573!important;
+}
+body.theme-dark .noria-voice-button:hover{background:#363b5b!important}
+body.theme-dark .tool-feedback.interactive-quiz,
+body.theme-dark .quiz-question-card{
+  background:#22263d!important;color:#f0eff8!important;border-color:#454a67!important;
+}
+body.theme-dark .quiz-heading h3,
+body.theme-dark .quiz-question-card h4{color:#f0eff8!important}
+body.theme-dark .quiz-choice{
+  background:#292d47!important;color:#e9e8f4!important;border-color:#4a4f6b!important;
+}
+body.theme-dark .quiz-choice-letter{background:#3a3e5a!important;color:#f1efff!important}
+body.theme-dark .quiz-choice:not(:disabled):hover{background:#353a59!important}
+body.theme-dark .quiz-choice.is-correct{background:#173d32!important;color:#c6f5dc!important;border-color:#269b69!important}
+body.theme-dark .quiz-choice.is-wrong{background:#482b35!important;color:#ffdce0!important;border-color:#c65b68!important}
+body.theme-dark .quiz-feedback.correct{background:#173d32!important;color:#c6f5dc!important}
+body.theme-dark .quiz-feedback.wrong{background:#482b35!important;color:#ffdce0!important}
+body.theme-dark .quiz-progress{background:#393252!important;color:#ddd3ff!important}
+body.theme-dark .tool-feedback{color:#f0eff8}
+body.theme-dark .tool-feedback button,
+body.theme-dark .tool-feedback input,
+body.theme-dark .tool-feedback textarea,
+body.theme-dark .tool-feedback select{
+  background:#292d47!important;color:#f0eff8!important;border-color:#4a4f6b!important;
+}
+body.theme-dark .assignment-result *,
+body.theme-dark #assignmentResult *,
+body.theme-dark .noria-panel *,
+body.theme-dark .tool-feedback *{text-shadow:none}
