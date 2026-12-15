@@ -56,6 +56,7 @@ async function restoreSession() {
 emailForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const email = emailInput.value.trim().toLowerCase();
+  emailInput.value = email;
   if (!/^[^\s@]+@uvci\.edu\.ci$/.test(email)) {
     setMessage("Adresse non reconnue. Utilisez votre adresse institutionnelle se terminant par @uvci.edu.ci.");
     emailInput.focus();
@@ -72,9 +73,13 @@ emailForm.addEventListener("submit", async (event) => {
     setMessage("Code envoyé. Consultez votre boîte e-mail UVCI et saisissez le code reçu.", true);
     codeInput.focus();
   } catch (error) {
+    // Conserver l'adresse saisie si Neon refuse ou échoue à envoyer le code.
+    emailInput.value = email;
+    emailForm.hidden = false;
+    codeForm.hidden = true;
     setMessage(getError(error));
   } finally {
-    setBusy(sendButton, false, "Recevoir mon code");
+    setBusy(sendButton, false, "Recevoir mon code de connexion");
   }
 });
 
