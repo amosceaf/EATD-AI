@@ -244,7 +244,9 @@ async function routeAI(body,messages){
 export default {
  async fetch(request){
   const origin=request.headers.get("Origin")||"";
-  if(!ORIGINS.has(origin)) return json({error:"Origine non autorisée."},403);
+  // HTTPS frontends may call this API; every POST still requires a valid signed student JWT.
+  const secureOrigin=origin.startsWith("https://") || ORIGINS.has(origin);
+  if(!secureOrigin) return json({error:"Origine non autorisée."},403);
   const headers=cors(origin);
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers});
   if(request.method!=="POST") return json({error:"Méthode non autorisée."},405,headers);
