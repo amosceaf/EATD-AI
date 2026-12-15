@@ -6,10 +6,6 @@ const authClient = neonAuth.adapter;
 const $ = (selector) => document.querySelector(selector);
 const gate = $("#eatdAuthGate");
 const emailForm = $("#eatdAuthEmailForm");
-const passwordForm = $("#eatdAuthPasswordForm");
-const loginEmailInput = $("#eatdAuthLoginEmail");
-const passwordInput = $("#eatdAuthPassword");
-const loginButton = $("#eatdAuthLogin");
 const codeForm = $("#eatdAuthCodeForm");
 const emailInput = $("#eatdAuthEmail");
 const codeInput = $("#eatdAuthCode");
@@ -52,43 +48,10 @@ async function restoreSession() {
   }
   gate.hidden = false;
   signOutButton.hidden = true;
-  passwordForm.hidden = false;
-  emailForm.hidden = true;
-  codeForm.hidden = true;
-  setMessage("Connectez-vous avec votre adresse e-mail UVCI et votre mot de passe.");
-}
-
-passwordForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const email = loginEmailInput.value.trim().toLowerCase();
-  const password = passwordInput.value;
-  if (!/^[^\s@]+@uvci\.edu\.ci$/.test(email)) {
-    setMessage("Utilisez votre adresse institutionnelle se terminant par @uvci.edu.ci.");
-    return;
-  }
-  if (!password) return setMessage("Saisissez votre mot de passe.");
-  setBusy(loginButton, true, "Connexion…");
-  setMessage("");
-  try {
-    const result = await authClient.signIn.email({ email, password });
-    if (result?.error) throw result.error;
-    const sessionResult = await authClient.getSession();
-    if (sessionResult?.error) throw sessionResult.error;
-    const user = sessionResult?.data?.user || sessionResult?.data?.session?.user || result?.data?.user;
-    showAuthenticated(user);
-  } catch (error) {
-    setMessage(getError(error) || "Connexion impossible. Vérifiez vos identifiants.");
-  } finally {
-    setBusy(loginButton, false, "Se connecter");
-  }
-});
-
-$("#eatdAuthUseCode").addEventListener("click", () => {
-  passwordForm.hidden = true;
   emailForm.hidden = false;
-  loginEmailInput.value = emailInput.value || loginEmailInput.value;
-  setMessage("Première connexion : vérifiez votre adresse e-mail avec le code reçu.");
-});
+  codeForm.hidden = true;
+  setMessage("Saisissez votre adresse e-mail institutionnelle pour recevoir un code de connexion temporaire.");
+}
 
 emailForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -153,10 +116,8 @@ signOutButton?.addEventListener("click", async () => {
     signOutButton.hidden = true;
     gate.hidden = false;
     codeForm.hidden = true;
-    passwordForm.hidden = false;
-    emailForm.hidden = true;
+    emailForm.hidden = false;
     codeInput.value = "";
-    passwordInput.value = "";
     setMessage("Vous êtes déconnecté.");
   } catch (error) {
     setMessage(getError(error));
