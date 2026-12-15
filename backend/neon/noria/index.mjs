@@ -161,6 +161,23 @@ async function callGemini(messages){
   const payload=await requestJson("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{"Content-Type":"application/json"},{systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.35,maxOutputTokens:4096}});
   return {answer:extractText(payload),model,provider:"gemini"};
 }
+function compactGroqMessages(messages){
+  const system=messages.find(m=>m.role==="system")?.content||"";
+  const latest=messages[messages.length-1]?.role==="user"?messages[messages.length-1]:null;
+  const history=messages.slice(1,latest? -1:undefined);
+  const compactSystem=system.length<=2800?system:system.slice(0,2100)+"\n[Contexte intermédiaire condensé]\n"+system.slice(-650);
+  const compactLatest=latest?{role:"user",content:latest.content.length<=2600?latest.content:latest.content.slice(0,450)+"\n[Demande condensée]\n"+latest.content.slice(-2050)}:null;
+  let remaining=3000;
+  const compactHistory=[];
+  for(const item of history.slice(-8).reverse()){
+    if(!["user","assistant"].includes(item?.role)||typeof item?.content!=="string") continue;
+    if(remaining<250) break;
+    const content=item.content.slice(-Math.min(900,remaining));
+    compactHistory.unshift({role:item.role,content});
+    remaining-=content.length;
+  }
+  return [{role:"system",content:compactSystem},...compactHistory,...(compactLatest?[compactLatest]:[])];
+}
 async function callOpenAICompatible(provider,messages){
   let key,url,model;
   if(provider==="groq"){
@@ -181,7 +198,7 @@ async function callOpenAICompatible(provider,messages){
     model=process.env.NORIA_MODEL||"openai/gpt-5-mini";
     provider="neon_gateway";
   }
-  const requestBody={model,messages,temperature:0.35,max_completion_tokens:4096};
+  const requestMessages=provider==="groq"?compactGroqMessages(messages):messages;\n  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:provider==="groq"?1200:4096};
   // Les modèles de raisonnement Groq séparent parfois le raisonnement du texte final.
   // Demander explicitement une réponse finale visible évite de traiter un champ content vide comme une réponse valide.
   if(provider==="groq"&&model.startsWith("openai/gpt-oss-")){
@@ -207,7 +224,7 @@ async function callProvider(provider,messages){
   return callOpenAICompatible(provider,messages);
 }
 async function routeAI(body,messages){
-  const allowed=["gemini","groq","openrouter"];
+  const allowed=["gemini","groq","openrouter","neon_gateway"];
   const configuredDefault=String(process.env.AI_DEFAULT_PROVIDER||"").toLowerCase();
   const requested=allowed.includes(body.provider)?body.provider:(allowed.includes(configuredDefault)?configuredDefault:"gemini");
   const order=[requested,...allowed.filter(provider=>provider!==requested)];
