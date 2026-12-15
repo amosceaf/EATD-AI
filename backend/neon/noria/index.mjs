@@ -147,7 +147,7 @@ function extractText(payload){
   throw new Error("Réponse textuelle vide du fournisseur (fin: "+reason+").");
 }
 async function requestJson(url,headers,body){
-  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
+  const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error("HTTP "+response.status+": "+(payload?.error?.message||payload?.message||"Fournisseur indisponible"));
   return payload;
@@ -198,7 +198,8 @@ async function callOpenAICompatible(provider,messages){
     model=process.env.NORIA_MODEL||"openai/gpt-5-mini";
     provider="neon_gateway";
   }
-  const requestMessages=provider==="groq"?compactGroqMessages(messages):messages;\n  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:provider==="groq"?700:4096};
+  const requestMessages=provider==="groq"?compactGroqMessages(messages):messages;
+  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:provider==="groq"?700:4096};
   // Les modèles de raisonnement Groq séparent parfois le raisonnement du texte final.
   // Demander explicitement une réponse finale visible évite de traiter un champ content vide comme une réponse valide.
   if(provider==="groq"&&model.startsWith("openai/gpt-oss-")){
