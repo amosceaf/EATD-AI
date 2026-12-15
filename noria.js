@@ -201,7 +201,7 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
  }catch(firstError){
   await new Promise(resolve=>setTimeout(resolve,900));
   try{
-   response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\\n\\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
+   response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
   }catch(secondError){
    console.error("EATD AI network request failed twice:",firstError,secondError);
    throw new Error(agent==="anglais"?"The EATD AI server could not be reached after retry.":"Le serveur EATD AI ne répond pas après une nouvelle tentative. Le problème vient de la liaison avec le serveur, pas de votre connexion habituelle.");
