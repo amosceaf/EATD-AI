@@ -237,6 +237,6 @@ form?.addEventListener("submit",async(event)=>{
   if(activeAgent===agent&&window.eatdCurrentEcue===agent)addMessage("assistant",aborted?(agent==="anglais"?"The request timed out or was cancelled. Please send your question again.":"La requête a expiré ou a été annulée. Vous pouvez renvoyer votre question."):(error.message||(agent==="anglais"?"Something went wrong. Please try again.":"Une erreur est survenue. Réessayez.")),"error");
  }finally{
   clearTimeout(timeout);if(activeRequest===request)activeRequest=null;
-  if(activeAgent===agent&&window.eatdCurrentEcue===agent){send.disabled=false;send.innerHTML=agent==="anglais"?"Send <span>➤</span>":"Envoyer <span>➤</span>";if(!voiceSubmission)input.focus();voiceSubmission=false;}
+  if(activeAgent===agent&&window.eatdCurrentEcue===agent){send.disabled=false;send.innerHTML=agent==="anglais"?"Send <span>➤</span>":"Envoyer <span>➤</span>";if(!voiceSubmission)input.focus();}voiceSubmission=false;
  }
 });
