@@ -164,15 +164,15 @@ async function callGemini(messages){
 function compactGroqMessages(messages){
   const system=messages.find(m=>m.role==="system")?.content||"";
   const latest=messages[messages.length-1]?.role==="user"?messages[messages.length-1]:null;
-  const history=messages.slice(1,latest? -1:undefined);
-  const compactSystem=system.length<=2800?system:system.slice(0,2100)+"\n[Contexte intermédiaire condensé]\n"+system.slice(-650);
-  const compactLatest=latest?{role:"user",content:latest.content.length<=2600?latest.content:latest.content.slice(0,450)+"\n[Demande condensée]\n"+latest.content.slice(-2050)}:null;
-  let remaining=3000;
+  const history=messages.slice(1,latest?-1:undefined);
+  const compactSystem=system.length<=1400?system:system.slice(0,1050)+"\n[Contexte pédagogique résumé]\n"+system.slice(-250);
+  const compactLatest=latest?{role:"user",content:latest.content.length<=1300?latest.content:latest.content.slice(0,250)+"\n[Demande raccourcie]\n"+latest.content.slice(-950)}:null;
+  let remaining=900;
   const compactHistory=[];
-  for(const item of history.slice(-8).reverse()){
+  for(const item of history.slice(-4).reverse()){
     if(!["user","assistant"].includes(item?.role)||typeof item?.content!=="string") continue;
-    if(remaining<250) break;
-    const content=item.content.slice(-Math.min(900,remaining));
+    if(remaining<150) break;
+    const content=item.content.slice(-Math.min(300,remaining));
     compactHistory.unshift({role:item.role,content});
     remaining-=content.length;
   }
@@ -198,7 +198,7 @@ async function callOpenAICompatible(provider,messages){
     model=process.env.NORIA_MODEL||"openai/gpt-5-mini";
     provider="neon_gateway";
   }
-  const requestMessages=provider==="groq"?compactGroqMessages(messages):messages;\n  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:provider==="groq"?1200:4096};
+  const requestMessages=provider==="groq"?compactGroqMessages(messages):messages;\n  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:provider==="groq"?700:4096};
   // Les modèles de raisonnement Groq séparent parfois le raisonnement du texte final.
   // Demander explicitement une réponse finale visible évite de traiter un champ content vide comme une réponse valide.
   if(provider==="groq"&&model.startsWith("openai/gpt-oss-")){
@@ -232,12 +232,13 @@ async function routeAI(body,messages){
   for(const provider of order){
     const configured=provider==="gemini"?!!process.env.GEMINI_API_KEY:
       provider==="groq"?!!process.env.GROQ_API_KEY:
-      !!process.env.OPENROUTER_API_KEY;
+      provider==="openrouter"?!!process.env.OPENROUTER_API_KEY:
+      !!(process.env.NEON_AI_GATEWAY_TOKEN&&process.env.NEON_AI_GATEWAY_BASE_URL);
     if(!configured) continue;
     try { return await callProvider(provider,messages); }
     catch(error){ failures.push(provider+": "+(error?.message||"erreur")); }
   }
-  throw new Error(failures.length?"Aucun fournisseur IA disponible. "+failures.join(" | "):"Aucune clé API IA active n'est configurée. Activez Gemini, Groq ou OpenRouter.");
+  throw new Error(failures.length?"Aucun fournisseur IA disponible. "+failures.join(" | "):"Aucune clé API IA active n'est configurée. Activez Gemini, Groq, OpenRouter ou Neon AI Gateway.");
 }
 export default {
  async fetch(request){
