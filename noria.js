@@ -164,6 +164,7 @@ setupConversationHistory();
 function updateVisibility(){if(!panel||!view)return;panel.hidden=!view.classList.contains("active");if(!panel.hidden&&activeAgent!==(window.eatdCurrentEcue||"bureautique"))resetAgent();window.dispatchEvent(new Event("eatd-ecue-changed"));}
 // Commandes vocales : dictée et lecture des réponses.
 let recognition=null;
+let voiceSubmission=false;
 function setupVoiceControls(){
  if(!form||!input||document.getElementById("noriaVoiceControls"))return;
  const bar=document.createElement("div");bar.id="noriaVoiceControls";bar.className="noria-voice-controls";
@@ -171,7 +172,9 @@ function setupVoiceControls(){
  mic.setAttribute("aria-label","Dicter une question à l'assistant");
  const stop=document.createElement("button");stop.type="button";stop.className="noria-voice-button noria-stop-voice";stop.id="noriaStopSpeech";stop.textContent="⏹ Arrêter la lecture";
  stop.addEventListener("click",()=>{speechSequence++;if("speechSynthesis" in window)window.speechSynthesis.cancel();setVoiceOrbState("idle");});
- mic.addEventListener("click",()=>{
+ mic.addEventListener("pointerdown",()=>{mic.blur();},{passive:true});
+ mic.addEventListener("click",(event)=>{
+  event.preventDefault();mic.blur();
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){addMessage("assistant","La dictée vocale n'est pas prise en charge par ce navigateur. Utilisez Chrome ou Edge à jour.");return;}
   if(recognition){recognition.stop();recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";return;}
@@ -179,7 +182,7 @@ function setupVoiceControls(){
   recognition.onstart=()=>{mic.classList.add("recording");mic.textContent="⏹ Arrêter";};
   let capturedSpeech="";recognition.onresult=(event)=>{capturedSpeech=event.results?.[0]?.[0]?.transcript||"";input.value=(input.value+" "+capturedSpeech).trim();};
   recognition.onerror=()=>addMessage("assistant",window.eatdCurrentEcue==="anglais"?"I could not hear you. Check microphone permissions and try again.":"Je n'ai pas pu capter votre voix. Vérifiez l'autorisation du microphone puis réessayez.");
-  recognition.onend=()=>{recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";if(capturedSpeech.trim()&&voiceEnabled()&&input.value.trim())form.requestSubmit();};
+  recognition.onend=()=>{recognition=null;mic.classList.remove("recording");mic.textContent="🎙️ Parler";if(capturedSpeech.trim()&&voiceEnabled()&&input.value.trim()){voiceSubmission=true;form.requestSubmit();}};
   recognition.start();
  });
  bar.append(mic,stop);bar.hidden=!voiceEnabled();form.insertAdjacentElement("afterend",bar);const updateVoiceLabels=()=>{const en=window.eatdCurrentEcue==="anglais";mic.textContent=en?"🎙️ Speak":"🎙️ Parler";mic.setAttribute("aria-label",en?"Dictate a question in English":"Dicter une question à l'assistant");stop.textContent=en?"⏹ Stop reading":"⏹ Arrêter la lecture";};updateVoiceLabels();window.addEventListener("eatd-ecue-changed",updateVoiceLabels);window.addEventListener("eatd-voice-setting-changed",()=>{bar.hidden=!voiceEnabled();});
@@ -234,6 +237,6 @@ form?.addEventListener("submit",async(event)=>{
   if(activeAgent===agent&&window.eatdCurrentEcue===agent)addMessage("assistant",aborted?(agent==="anglais"?"The request timed out or was cancelled. Please send your question again.":"La requête a expiré ou a été annulée. Vous pouvez renvoyer votre question."):(error.message||(agent==="anglais"?"Something went wrong. Please try again.":"Une erreur est survenue. Réessayez.")),"error");
  }finally{
   clearTimeout(timeout);if(activeRequest===request)activeRequest=null;
-  if(activeAgent===agent&&window.eatdCurrentEcue===agent){send.disabled=false;send.innerHTML=agent==="anglais"?"Send <span>➤</span>":"Envoyer <span>➤</span>";input.focus();}
+  if(activeAgent===agent&&window.eatdCurrentEcue===agent){send.disabled=false;send.innerHTML=agent==="anglais"?"Send <span>➤</span>":"Envoyer <span>➤</span>";if(!voiceSubmission)input.focus();voiceSubmission=false;}
  }
 });
