@@ -5,8 +5,16 @@
     <div class="eatd-auth-brand"><span class="eatd-auth-mark" role="img" aria-label="Logo EATD AI"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="eatdAuthGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36e7ff"/><stop offset=".55" stop-color="#477bff"/><stop offset="1" stop-color="#a16bff"/></linearGradient></defs><path d="M10 34c0-12 8-21 18-21 8 0 11 8 4 16L19 43c-6 7 2 13 10 8l25-30M54 30c0 12-8 21-18 21-8 0-11-8-4-16l13-14c6-7-2-13-10-8L10 43" fill="none" stroke="url(#eatdAuthGlow)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="28" fill="none" stroke="url(#eatdAuthGlow)" stroke-opacity=".35" stroke-width="1.5"/></svg></span><div><b>EATD <i>AI</i></b><small>ESPACE ÉTUDIANT · UVCI</small></div></div>
     <div class="eatd-auth-university">UNIVERSITÉ VIRTUELLE DE CÔTE D’IVOIRE</div>
     <h1 id="eatdAuthTitle">Bienvenue sur votre espace</h1>
-    <p class="eatd-auth-intro">Connectez-vous avec votre adresse e-mail institutionnelle UVCI. Nous vous enverrons un code de vérification.</p>
-    <form id="eatdAuthEmailForm">
+    <p class="eatd-auth-intro">Retrouvez votre espace avec votre adresse UVCI et votre mot de passe. Le code est réservé à la première vérification du compte.</p>
+    <form id="eatdAuthPasswordForm">
+      <label for="eatdAuthLoginEmail">Adresse e-mail UVCI</label>
+      <input id="eatdAuthLoginEmail" name="email" type="email" inputmode="email" autocomplete="username" placeholder="nom.prenom@uvci.edu.ci" required>
+      <label for="eatdAuthPassword">Mot de passe</label>
+      <input id="eatdAuthPassword" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+      <button id="eatdAuthLogin" type="submit">Se connecter</button>
+      <button id="eatdAuthUseCode" class="eatd-auth-back" type="button">Première connexion ? Vérifier avec un code</button>
+    </form>
+    <form id="eatdAuthEmailForm" hidden>
       <label for="eatdAuthEmail">Adresse e-mail UVCI</label>
       <input id="eatdAuthEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nom.prenom@uvci.edu.ci" required>
       <button id="eatdAuthSend" type="submit">Recevoir mon code</button>
