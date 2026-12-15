@@ -129,11 +129,22 @@ async function loadStudentContext(authUserId,agent,body){
   return {studentId,ecueId,conversationId,historyRows,recalledContext};
 }
 function extractText(payload){
-  const text=payload?.choices?.[0]?.message?.content;
-  if(typeof text==="string"&&text.trim()) return text.trim();
-  const gemini=payload?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
-  if(typeof gemini==="string"&&gemini.trim()) return gemini.trim();
-  throw new Error("Le modèle IA a retourné une réponse vide.");
+  const choice=payload?.choices?.[0];
+  const content=choice?.message?.content;
+  if(typeof content==="string"&&content.trim()) return content.trim();
+  if(Array.isArray(content)){
+    const joined=content.map(part=>typeof part==="string"?part:(part?.text||"")).join("").trim();
+    if(joined) return joined;
+  }
+  if(typeof choice?.text==="string"&&choice.text.trim()) return choice.text.trim();
+  if(typeof payload?.output_text==="string"&&payload.output_text.trim()) return payload.output_text.trim();
+  const parts=payload?.candidates?.[0]?.content?.parts;
+  if(Array.isArray(parts)){
+    const gemini=parts.map(part=>part?.text||"").join("").trim();
+    if(gemini) return gemini;
+  }
+  const reason=choice?.finish_reason||payload?.candidates?.[0]?.finishReason||"inconnu";
+  throw new Error("Réponse textuelle vide du fournisseur (fin: "+reason+").");
 }
 async function requestJson(url,headers,body){
   const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
@@ -147,7 +158,7 @@ async function callGemini(messages){
   const system=messages.find(m=>m.role==="system")?.content||"";
   const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
   const model=process.env.GEMINI_MODEL||"gemini-2.5-flash-lite";
-  const payload=await requestJson("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{"Content-Type":"application/json"},{systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.35,maxOutputTokens:1400}});
+  const payload=await requestJson("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{"Content-Type":"application/json"},{systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.35,maxOutputTokens:4096}});
   return {answer:extractText(payload),model,provider:"gemini"};
 }
 async function callOpenAICompatible(provider,messages){
@@ -170,27 +181,46 @@ async function callOpenAICompatible(provider,messages){
     model=process.env.NORIA_MODEL||"openai/gpt-5-mini";
     provider="neon_gateway";
   }
-  const payload=await requestJson(url,{"Authorization":"Bearer "+key,"Content-Type":"application/json"}, {model,messages,temperature:0.35,max_tokens:1400});
-  return {answer:extractText(payload),model,provider};
+  const requestBody={model,messages,temperature:0.35,max_completion_tokens:4096};
+  // Les modèles de raisonnement Groq séparent parfois le raisonnement du texte final.
+  // Demander explicitement une réponse finale visible évite de traiter un champ content vide comme une réponse valide.
+  if(provider==="groq"&&model.startsWith("openai/gpt-oss-")){
+    requestBody.reasoning_effort="low";
+    requestBody.reasoning_format="hidden";
+  }else if(provider==="groq"&&model.startsWith("qwen/qwen3.8-")){
+    requestBody.reasoning_effort="none";
+  }
+  const headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"};
+  let payload=await requestJson(url,headers,requestBody);
+  try{
+    const answer=extractText(payload);
+    return {answer,model,provider};
+  }catch(firstError){
+    // Une seconde tentative courte est utile lorsque le modèle n'a produit que des métadonnées ou un champ vide.
+    const retryBody={...requestBody,temperature:0.2,max_completion_tokens:6144};
+    payload=await requestJson(url,headers,retryBody);
+    return {answer:extractText(payload),model,provider};
+  }
 }
 async function callProvider(provider,messages){
   if(provider==="gemini") return callGemini(messages);
   return callOpenAICompatible(provider,messages);
 }
 async function routeAI(body,messages){
-  const preferred=["gemini","groq","openrouter","neon_gateway"].includes(body.provider)?body.provider:"gemini";
-  const order=[preferred,...["gemini","groq","openrouter","neon_gateway"].filter(p=>p!==preferred)];
+  const allowed=["gemini","groq","openrouter"];
+  const configuredDefault=String(process.env.AI_DEFAULT_PROVIDER||"").toLowerCase();
+  const requested=allowed.includes(body.provider)?body.provider:(allowed.includes(configuredDefault)?configuredDefault:"gemini");
+  const order=[requested,...allowed.filter(provider=>provider!==requested)];
   const failures=[];
   for(const provider of order){
     const configured=provider==="gemini"?!!process.env.GEMINI_API_KEY:
       provider==="groq"?!!process.env.GROQ_API_KEY:
-      provider==="openrouter"?!!process.env.OPENROUTER_API_KEY:
-      !!(process.env.NEON_AI_GATEWAY_TOKEN&&process.env.NEON_AI_GATEWAY_BASE_URL);
+      !!process.env.OPENROUTER_API_KEY;
     if(!configured) continue;
     try { return await callProvider(provider,messages); }
     catch(error){ failures.push(provider+": "+(error?.message||"erreur")); }
   }
-  throw new Error(failures.length?"Aucun fournisseur IA disponible. "+failures.join(" | "):"Aucune clé API IA n'est configurée.");
+  throw new Error(failures.length?"Aucun fournisseur IA disponible. "+failures.join(" | "):"Aucune clé API IA active n'est configurée. Activez Gemini, Groq ou OpenRouter.");
 }
 export default {
  async fetch(request){
