@@ -692,3 +692,28 @@ body.theme-dark footer{
 .eatd-auth-card form[hidden]{display:none!important}
 .eatd-auth-card .eatd-auth-back{height:auto;padding:9px;background:transparent;color:#6957ad;border:0;font-size:11px;font-weight:700}
 .noria-voice-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Lisibilité des réponses des activités pédagogiques dans tous les thèmes */
+#toolFeedback:not(.interactive-quiz){
+  display:block;
+  margin-top:16px;
+  padding:20px;
+  max-height:620px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.85;
+  font-size:14px;
+  color:#26334a!important;
+  background:#f8f9fc!important;
+  border:1px solid #dfe4ee;
+  border-radius:14px;
+}
+body.theme-dark #toolFeedback:not(.interactive-quiz){
+  color:#f1f2fb!important;
+  background:#22263d!important;
+  border-color:#454a67!important;
+}
+body.theme-dark #toolFeedback:not(.interactive-quiz) *{
+  color:inherit!important;
+}
