@@ -198,7 +198,15 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
  let response;
  try{
   response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
- }catch(error){throw new Error(agent==="anglais"?"Unable to reach the EATD AI server. Check your connection and try again.":"Impossible de joindre le serveur EATD AI. Vérifiez votre connexion Internet puis réessayez.");}
+ }catch(firstError){
+  await new Promise(resolve=>setTimeout(resolve,900));
+  try{
+   response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\\n\\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
+  }catch(secondError){
+   console.error("EATD AI network request failed twice:",firstError,secondError);
+   throw new Error(agent==="anglais"?"The EATD AI server could not be reached after retry.":"Le serveur EATD AI ne répond pas après une nouvelle tentative. Le problème vient de la liaison avec le serveur, pas de votre connexion habituelle.");
+  }
+ }
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||payload.detail||"Le service IA est temporairement indisponible.");
  const answer=String(payload.answer||"").trim();if(!answer)throw new Error("L'agent n'a pas retourné de réponse.");
