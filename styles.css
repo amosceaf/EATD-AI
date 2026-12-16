@@ -726,3 +726,18 @@ body.theme-dark #toolFeedback:not(.interactive-quiz) *{
 .theme-dark .delete-imported-course,body.theme-dark .delete-imported-course{background:#3b2635;border-color:#744354;color:#ffabb8}
 .theme-dark .delete-imported-course:hover,body.theme-dark .delete-imported-course:hover{background:#bd3545;border-color:#bd3545;color:#fff}
 @media(max-width:560px){.imported-course summary{gap:8px;padding:11px 9px}.imported-course-icon{flex-basis:30px;height:30px}.delete-imported-course{padding:7px 8px;font-size:10px}.imported-course-title b{font-size:12px}.imported-course-chevron{font-size:16px}}
+
+/* Pièces jointes dans la conversation IA */
+.noria-attachment-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 9px}
+.noria-attach-button{border:1px solid #dcd5ef;border-radius:10px;background:#f7f4ff;color:#7050c5;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.noria-attach-button:hover{background:#eee8ff}
+.noria-attach-button:disabled{opacity:.65;cursor:wait}
+.noria-attachment-hint{font-size:10px;color:#9299a8}
+.noria-attachment-list{display:flex;gap:7px;flex-wrap:wrap;width:100%}
+.noria-attachment-chip{display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 9px;border:1px solid #e5e0f0;border-radius:9px;background:#faf9fd;color:#45405b;font-size:11px}
+.noria-attachment-chip span{overflow-wrap:anywhere}
+.noria-attachment-chip button{border:0;background:transparent;color:#b33c4d;font-size:17px;font-weight:800;cursor:pointer;line-height:1}
+.theme-dark .noria-attach-button,body.theme-dark .noria-attach-button{background:#302a49;border-color:#554878;color:#d8caff}
+.theme-dark .noria-attachment-hint,body.theme-dark .noria-attachment-hint{color:#b3b6ca}
+.theme-dark .noria-attachment-chip,body.theme-dark .noria-attachment-chip{background:#25283e;border-color:#484c68;color:#e6e4f1}
+@media(max-width:560px){.noria-attachment-tools{gap:7px}.noria-attach-button{padding:8px 10px}.noria-attachment-hint{font-size:9px}}
