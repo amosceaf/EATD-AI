@@ -12,6 +12,7 @@ const codeInput = $("#eatdAuthCode");
 const message = $("#eatdAuthMessage");
 const sendButton = $("#eatdAuthSend");
 const verifyButton = $("#eatdAuthVerify");
+const resendButton = $("#eatdAuthResend");
 const signOutButton = $("#eatdSignOut");
 let pendingEmail = "";
 
@@ -24,7 +25,17 @@ function setBusy(button, busy, label) {
   if (label) button.textContent = label;
 }
 function getError(error) {
-  return error?.message || error?.error?.message || "Une erreur est survenue. Réessayez.";
+  const raw = error?.message || error?.error?.message || "";
+  if (/invalid.?otp|otp.?invalid/i.test(raw)) {
+    return "Code invalide ou expiré. Vérifiez que vous utilisez le dernier code reçu pour cette adresse UVCI, ou demandez un nouveau code.";
+  }
+  if (/otp.?expired|expired.?otp/i.test(raw)) {
+    return "Ce code a expiré. Demandez un nouveau code de connexion.";
+  }
+  if (/too.?many.?attempts|rate.?limit/i.test(raw)) {
+    return "Trop de tentatives. Patientez quelques minutes avant de demander un nouveau code.";
+  }
+  return raw || "Une erreur est survenue. Réessayez.";
 }
 function showAuthenticated(user) {
   if (!user?.id) throw new Error("La session n'a pas pu être confirmée.");
@@ -71,6 +82,7 @@ emailForm.addEventListener("submit", async (event) => {
     emailForm.hidden = true;
     codeForm.hidden = false;
     setMessage("Code envoyé. Consultez votre boîte e-mail UVCI et saisissez le code reçu.", true);
+    codeInput.value = "";
     codeInput.focus();
   } catch (error) {
     // Conserver l'adresse saisie si Neon refuse ou échoue à envoyer le code.
@@ -85,7 +97,8 @@ emailForm.addEventListener("submit", async (event) => {
 
 codeForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const otp = codeInput.value.trim();
+  const otp = codeInput.value.replace(/[\\s-]/g, "");
+  codeInput.value = otp;
   if (!pendingEmail || !otp) return setMessage("Saisissez le code reçu par e-mail.");
   setBusy(verifyButton, true, "Vérification…");
   setMessage("");
@@ -100,6 +113,29 @@ codeForm.addEventListener("submit", async (event) => {
     setMessage(getError(error));
   } finally {
     setBusy(verifyButton, false, "Vérifier et accéder à EATD AI");
+  }
+});
+
+// Nettoyer les espaces ou tirets ajoutés lors du copier-coller du code.
+codeInput.addEventListener("input", () => {
+  codeInput.value = codeInput.value.replace(/[\\s-]/g, "").slice(0, 8);
+});
+
+// Un nouveau code remplace l'ancien : cette action est volontaire et explicite.
+resendButton?.addEventListener("click", async () => {
+  if (!pendingEmail) return setMessage("Revenez à l'étape de l'adresse e-mail puis recommencez.");
+  setBusy(resendButton, true, "Envoi d'un nouveau code…");
+  setMessage("");
+  try {
+    const result = await authClient.emailOtp.sendVerificationOtp({ email: pendingEmail, type: "sign-in" });
+    if (result?.error) throw result.error;
+    codeInput.value = "";
+    codeInput.focus();
+    setMessage("Un nouveau code vient d'être envoyé. Utilisez uniquement ce dernier code ; les précédents peuvent ne plus fonctionner.", true);
+  } catch (error) {
+    setMessage(getError(error));
+  } finally {
+    setBusy(resendButton, false, "Renvoyer un code");
   }
 });
 
