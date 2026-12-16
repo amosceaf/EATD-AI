@@ -168,7 +168,7 @@ function compactGroqMessages(messages){
   const latest=messages[messages.length-1]?.role==="user"?messages[messages.length-1]:null;
   const history=messages.slice(1,latest?-1:undefined);
   const compactSystem=system.length<=1400?system:system.slice(0,1050)+"\n[Contexte pédagogique résumé]\n"+system.slice(-250);
-  const compactLatest=latest?{role:"user",content:latest.content.includes("DOCUMENT(S) JOINT(S) À ANALYSER")?latest.content.slice(0,10500):(latest.content.length<=1300?latest.content:latest.content.slice(0,250)+"\n[Demande raccourcie]\n"+latest.content.slice(-950))}:null;
+  const compactLatest=latest?{role:"user",content:latest.content.includes("DOCUMENT(S) JOINT(S) À ANALYSER")?latest.content.slice(0,18000):(latest.content.length<=1300?latest.content:latest.content.slice(0,250)+"\n[Demande raccourcie]\n"+latest.content.slice(-950))}:null;
   let remaining=900;
   const compactHistory=[];
   for(const item of history.slice(-4).reverse()){
