@@ -745,3 +745,40 @@ body.theme-dark #toolFeedback:not(.interactive-quiz) *{
 /* Lisibilité du bandeau d’accueil et validation des leçons */
 .welcome{isolation:isolate}.welcome-copy{width:min(64%,680px);max-width:680px;flex:0 1 64%;padding-right:12px}.welcome-art{width:35%;right:2%;z-index:0;pointer-events:none}.welcome h1,.welcome-copy>p,.welcome-meta,.overline{position:relative;z-index:2}.welcome h1{color:#1f2b43}.welcome-copy>p{color:#46536b;font-size:14px;font-weight:500}.welcome-meta{color:#4f5b72;font-size:10px}.overline,.eyebrow{color:#625487}@media(max-width:1150px){.welcome-copy{width:62%;max-width:62%;flex-basis:62%}.welcome-art{width:34%;right:1%;opacity:.72}}@media(max-width:850px){.welcome-copy{width:68%;max-width:68%;flex-basis:68%}.welcome-art{width:32%;opacity:.22}}@media(max-width:650px){.welcome-copy{width:100%;max-width:100%;flex-basis:100%;padding-right:0}.welcome-art{width:42%;opacity:.14}.welcome-copy>p{font-size:12px;color:#3f4b61}.welcome-meta{font-size:8px;color:#45516a}}
 .lesson-completion{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-top:1px solid var(--line);background:var(--surface,#fff)}.lesson-completion span{font-size:12px;color:var(--muted,#687187)}.complete-imported-lesson{border:0;border-radius:9px;padding:10px 14px;background:#e8f6ef;color:#176b49;font-weight:700;font-size:12px;cursor:pointer}.complete-imported-lesson:hover{background:#d8f0e4}.complete-imported-lesson:disabled{opacity:.8;cursor:default}@media(max-width:650px){.lesson-completion{align-items:stretch;flex-direction:column}.complete-imported-lesson{width:100%}}
+
+
+/* Parcours obligatoire des devoirs et révisions par leçon */
+.lesson-assessment{margin:14px 14px 18px;padding:18px;border:1px solid #ddd7ef;border-radius:15px;background:#f8f7fc;color:#30384d}
+.assessment-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.assessment-title-row h3{margin:0;font:800 16px Manrope,Arial,sans-serif;color:#3e326c}
+.assessment-status{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#e9e4f7;color:#6045a2;font-size:11px;font-weight:800}
+.assessment-minimum{margin:9px 0;color:#785e29;font-size:12px;font-weight:700}
+.assessment-last-score{font-size:14px;font-weight:800;color:#283b63}
+.assessment-button{display:inline-flex;align-items:center;justify-content:center;margin:8px 7px 4px 0;padding:11px 15px;border:0;border-radius:10px;background:#6650b5;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.assessment-button:hover{background:#51409a}.assessment-button:disabled{opacity:.6;cursor:wait}
+.assessment-secondary{background:#eae6f6;color:#55418e}.assessment-secondary:hover{background:#ddd5f1}
+.assessment-question-form{display:grid;gap:12px;margin-top:12px}
+.assessment-question{min-width:0;margin:0;padding:14px;border:1px solid #e2deec;border-radius:12px;background:#fff}
+.assessment-question legend{padding:0 4px;color:#30384d;font-size:13px;font-weight:800;line-height:1.55}
+.assessment-option{display:flex;align-items:flex-start;gap:9px;margin:9px 0;padding:10px;border:1px solid #e9e7ef;border-radius:9px;background:#fbfbfd;color:#414a5f;font-size:12px;line-height:1.5;cursor:pointer}
+.assessment-option input{margin-top:2px;accent-color:#6650b5}
+.assessment-success{padding:10px 12px;border-radius:9px;background:#e6f5ed;color:#176b49;font-size:12px;font-weight:800}
+.assessment-warning{padding:10px 12px;border-radius:9px;background:#fff0e8;color:#9b4a24;font-size:12px;font-weight:800}
+.assessment-corrections{display:grid;gap:10px;margin-top:14px}
+.assessment-corrections h4{margin:0;color:#493b77;font-size:14px}
+.assessment-error-card{padding:13px;border:1px solid #f0d4d4;border-radius:11px;background:#fff}
+.assessment-error-card b{display:block;color:#8f3541;font-size:12px;line-height:1.5}
+.assessment-error-card p{margin:7px 0;color:#465066;font-size:12px;line-height:1.6}
+.assessment-understood{display:flex;align-items:center;gap:8px;margin-top:10px;color:#3e5f50;font-size:12px;font-weight:700}
+.assessment-understood input{accent-color:#27875d}
+.assessment-validation-note{color:#a43c45;font-size:11px;font-weight:700}
+body.theme-dark .lesson-assessment{background:#22263d;border-color:#514b70;color:#f0eff8}
+body.theme-dark .assessment-title-row h3,body.theme-dark .assessment-question legend{color:#f0eff8}
+body.theme-dark .assessment-status{background:#3c3459;color:#e0d7ff}
+body.theme-dark .assessment-minimum{color:#f1d99a}
+body.theme-dark .assessment-question,body.theme-dark .assessment-error-card{background:#292d47;border-color:#4a4f6b}
+body.theme-dark .assessment-option{background:#242840;border-color:#4a4f6b;color:#e6e5f1}
+body.theme-dark .assessment-error-card p{color:#d5d7e5}
+body.theme-dark .assessment-error-card b{color:#ffb7c0}
+body.theme-dark .assessment-secondary{background:#3a3454;color:#e2d9ff}
+@media(max-width:600px){.lesson-assessment{margin:12px 7px;padding:13px}.assessment-title-row h3{font-size:14px}.assessment-button{width:100%;margin:7px 0}.assessment-question{padding:11px}}
