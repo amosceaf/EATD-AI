@@ -216,12 +216,13 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
 
 window.addEventListener("eatd-ecue-changed",updateVisibility);
 const observer=new MutationObserver(updateVisibility);if(view)observer.observe(view,{attributes:true,attributeFilter:["class"]});if(title)observer.observe(title,{childList:true,characterData:true,subtree:true});updateVisibility();
-window.addEventListener("eatd-ecue-open",()=>{if(activeRequest){activeRequest.controller.abort();activeRequest=null;}resetAgent();if(send){send.disabled=false;send.innerHTML=(window.eatdCurrentEcue==="anglais"?"Send":"Envoyer")+' <span>➤</span>';}});
+window.addEventListener("eatd-ecue-open",()=>{conversationDocuments=[];renderConversationAttachments();if(activeRequest){activeRequest.controller.abort();activeRequest=null;}resetAgent();if(send){send.disabled=false;send.innerHTML=(window.eatdCurrentEcue==="anglais"?"Send":"Envoyer")+' <span>➤</span>';}});
 
 /* Pièces jointes indépendantes du support de cours */
 let conversationDocuments=[];
 function setupConversationAttachments(){
  if(!form||document.getElementById("noriaAttachmentTools"))return;
+ if(input)input.required=false;
  const tools=document.createElement("div");tools.id="noriaAttachmentTools";tools.className="noria-attachment-tools";
  const picker=document.createElement("input");picker.type="file";picker.id="noriaDocumentPicker";picker.accept=".pdf,.docx,.xlsx,.xls,.pptx,.txt,.md";picker.multiple=true;picker.hidden=true;
  const attach=document.createElement("button");attach.type="button";attach.className="noria-attach-button";attach.innerHTML='<span aria-hidden="true">📎</span> Joindre un document';attach.addEventListener("click",()=>picker.click());
@@ -235,7 +236,7 @@ function setupConversationAttachments(){
    if(conversationDocuments.length>=3){addMessage("assistant","Vous pouvez joindre jusqu'à 3 documents par message.","error");break;}
    if(conversationDocuments.some(d=>d.name===file.name&&d.size===file.size))continue;
    attach.disabled=true;attach.textContent="Lecture du document…";
-   try{const text=await extractConversationDocument(file);if(!text.trim())throw new Error("Aucun texte exploitable n'a été trouvé dans ce fichier.");conversationDocuments.push({name:file.name,size:file.size,text:text.slice(0,18000)});renderConversationAttachments();}
+   try{const text=await extractConversationDocument(file);if(!text.trim())throw new Error("Aucun texte exploitable n'a été trouvé dans ce fichier.");conversationDocuments.push({name:file.name,size:file.size,text:text.slice(0,6000)});renderConversationAttachments();}
    catch(error){addMessage("assistant","Impossible de lire « "+file.name+" » : "+(error.message||"format non pris en charge"),"error");}
    finally{attach.disabled=false;attach.innerHTML='<span aria-hidden="true">📎</span> Joindre un document';}
   }
