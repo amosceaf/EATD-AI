@@ -786,3 +786,15 @@ body.theme-dark .assessment-secondary{background:#3a3454;color:#e2d9ff}
 /* Lisibilité du contenu intégral des leçons */
 .imported-course .document-content{display:block;max-height:none!important;overflow:visible!important;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:14px;color:#26334a;padding:18px 16px}.theme-dark .imported-course .document-content,body.theme-dark .imported-course .document-content{color:#f0eff8!important}
 .welcome-copy{visibility:visible!important;opacity:1!important;z-index:5}.welcome-copy h1,.welcome-copy>p,.welcome-meta{visibility:visible!important;opacity:1!important}
+
+
+/* Affichage prioritaire du texte des supports importés */
+#documentPanel .imported-course > .document-content {
+ display:block!important; visibility:visible!important; opacity:1!important;
+ position:relative!important; height:auto!important; min-height:1.5em!important;
+ max-height:none!important; overflow:visible!important; color:#26334a!important;
+ background:transparent!important; font-size:15px!important; line-height:1.9!important;
+ white-space:pre-wrap!important; overflow-wrap:anywhere!important; word-break:normal!important;
+ padding:18px 16px!important;
+}
+body.theme-dark #documentPanel .imported-course > .document-content {color:#f0eff8!important}
