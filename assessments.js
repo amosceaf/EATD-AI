@@ -46,15 +46,15 @@ function parse(raw,n,allowPartial=false){
 }
 async function ask(k,item,isRecap){
  if(typeof window.eatdAskAgent!=="function")throw Error("Agent pédagogique non prêt.");
- const source=(en(k)?"SOURCE MATERIAL ONLY.\\n":"SUPPORT DE RÉFÉRENCE EXCLUSIF.\\n")+String(item.text||"").slice(0,18000);
+ const source=(en(k)?"SOURCE MATERIAL ONLY.\n":"SUPPORT DE RÉFÉRENCE EXCLUSIF.\n")+String(item.text||"").slice(0,18000);
  const maximum=isRecap?4:30,batch=isRecap?4:5,out=[],seen=new Set();
  let calls=0,emptyBatches=0;
  while(out.length<maximum&&calls<12){
   const n=Math.min(batch,maximum-out.length);
-  const prior=out.map((q,i)=>(i+1)+". "+q.question).join("\\n");
+  const prior=out.map((q,i)=>(i+1)+". "+q.question).join("\n");
   const prompt=isRecap
-   ? "Crée jusqu'à "+n+" QCM de révision (4 au maximum) basés uniquement sur le support. Retourne toutes les questions complètes que tu peux produire sans inventer. JSON strict uniquement : {\\"questions\\":[{\\"type\\":\\"mcq\\",\\"question\\":\\"...\\",\\"options\\":[\\"A\\",\\"B\\",\\"C\\",\\"D\\"],\\"correctIndex\\":0,\\"explanation\\":\\"...\\"}]}. Chaque question doit être complète."
-   : "Crée jusqu'à "+n+" NOUVELLES questions variées de devoir L1, basées uniquement sur le support. Fournis le plus grand nombre de questions complètes et exactes que ton budget de réponse permet, sans sacrifier la qualité ni couper le JSON. Il vaut mieux fournir 2 ou 3 questions complètes que 5 questions inachevées. Ne répète aucune question déjà produite. Varie selon l'ECUE : mcq (choix unique), multiple_choice (plusieurs choix avec correctIndices), phrase_choice (choix de phrase correcte), short (réponse courte), long (analyse), calculation (calcul avec démarche). Bureautique/Algorithme : étapes, logique et calculs si pertinents. Droit/Management/Sociologie/Médias sociaux/Entrepreneuriat : cas pratiques et analyses rédigées. Expression écrite : grammaire, reformulation, rédaction. Anglais : questions en anglais. Aucun calcul artificiel. Chaque question compte pour une part égale de la note finale sur 20. Questions écrites/calculs : expectedAnswer et rubric obligatoires. QCM : options et correctIndex ou correctIndices obligatoires. Retourne un tableau JSON strict {\\"questions\\":[...]} sans Markdown. Questions déjà produites à ne pas répéter :\\n"+prior;
+   ? `Crée jusqu'à ${n} QCM de révision (4 au maximum) basés uniquement sur le support. Retourne toutes les questions complètes que tu peux produire sans inventer. JSON strict uniquement : {"questions":[{"type":"mcq","question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]}. Chaque question doit être complète.`
+   : `Crée jusqu'à ${n} NOUVELLES questions variées de devoir L1, basées uniquement sur le support. Fournis le plus grand nombre de questions complètes et exactes que ton budget de réponse permet, sans sacrifier la qualité ni couper le JSON. Il vaut mieux fournir 2 ou 3 questions complètes que 5 questions inachevées. Ne répète aucune question déjà produite. Varie selon l'ECUE : mcq (choix unique), multiple_choice (plusieurs choix avec correctIndices), phrase_choice (choix de phrase correcte), short (réponse courte), long (analyse), calculation (calcul avec démarche). Bureautique/Algorithme : étapes, logique et calculs si pertinents. Droit/Management/Sociologie/Médias sociaux/Entrepreneuriat : cas pratiques et analyses rédigées. Expression écrite : grammaire, reformulation, rédaction. Anglais : questions en anglais. Aucun calcul artificiel. Chaque question compte pour une part égale de la note finale sur 20. Questions écrites/calculs : expectedAnswer et rubric obligatoires. QCM : options et correctIndex ou correctIndices obligatoires. Retourne un tableau JSON strict {"questions":[...]} sans Markdown. Questions déjà produites à ne pas répéter :\n${prior}`;
   let raw="",parsed=[];
   try{
    calls++;
@@ -63,7 +63,7 @@ async function ask(k,item,isRecap){
   }catch(firstError){
    try{
     calls++;
-    raw=await window.eatdAskAgent({message:"La réponse précédente était incomplète ou invalide. Retourne uniquement les questions complètes que tu peux fournir, jusqu'à "+n+" au maximum, en JSON strict. Pour les QCM : options et correctIndex/correctIndices. Pour les réponses écrites/calculs : expectedAnswer et rubric. Ne répète pas ces questions :\\n"+prior+"\\nRéponse précédente à corriger : "+String(raw||firstError.message||"").slice(0,3500),context:source,agent:k,mode:"guided_course"});
+    raw=await window.eatdAskAgent({message:`La réponse précédente était incomplète ou invalide. Retourne uniquement les questions complètes que tu peux fournir, jusqu'à ${n} au maximum, en JSON strict. Pour les QCM : options et correctIndex/correctIndices. Pour les réponses écrites/calculs : expectedAnswer et rubric. Ne répète pas ces questions :\n${prior}\nRéponse précédente à corriger : ${String(raw||firstError.message||"").slice(0,3500)}`,context:source,agent:k,mode:"guided_course"});
     parsed=parse(raw,n,true);
    }catch(secondError){
     emptyBatches++;
@@ -72,7 +72,7 @@ async function ask(k,item,isRecap){
    }
   }
   const fresh=parsed.filter(q=>{
-   const key=q.question.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+   const key=q.question.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
    if(!key||seen.has(key))return false;
    seen.add(key);return true;
   });
