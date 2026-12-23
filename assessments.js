@@ -23,8 +23,15 @@ async function ask(k,item,isRecap){
     : "Crée exactement 20 questions de devoir QCM précises qui couvrent les notions essentielles de cette leçon. Chaque question doit avoir une seule réponse incontestable et exactement 4 choix. Garde les questions et explications concises pour que les 20 tiennent dans la réponse. Utilise uniquement le support, aucun fait externe. Réponds uniquement en JSON valide : {\"questions\":[{\"question\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"Explication fondée sur le support.\"}]}."
    );
  const context=en(k)?"SOURCE MATERIAL ONLY. Do not invent information.\n\n":"SUPPORT DE RÉFÉRENCE EXCLUSIF. N'invente aucune information.\n\n";
- const raw=await window.eatdAskAgent({message:prompt,context:context+String(item.text||"").slice(0,12000),agent:k,mode:"guided_course"});
- return parse(raw,isRecap?4:20);
+ const source=context+String(item.text||"").slice(0,12000);
+ const raw=await window.eatdAskAgent({message:prompt,context:source,agent:k,mode:"guided_course"});
+ try{return parse(raw,isRecap?4:20)}catch(firstError){
+  const repairPrompt=en(k)
+   ?"Convert the following AI output into valid JSON only. Preserve the educational meaning. Return exactly "+(isRecap?4:20)+" questions, each with question, four string options, correctIndex from 0 to 3, and a concise explanation. No Markdown, no comments, no trailing commas. If the source output is incomplete, complete the missing questions using only the supplied lesson material. Output exactly {\\"questions\\":[{\\"question\\":\\"...\\",\\"options\\":[\\"...\\",\\"...\\",\\"...\\",\\"...\\"],\\"correctIndex\\":0,\\"explanation\\":\\"...\\"}]}."
+   :"Répare le résultat ci-dessous et transforme-le en JSON STRICTEMENT valide. Conserve le sens pédagogique. Retourne exactement "+(isRecap?4:20)+" questions, chacune avec question, quatre options sous forme de chaînes, correctIndex entre 0 et 3 et une explication courte. Aucun Markdown, commentaire ou virgule finale. Si le résultat est tronqué, complète les questions manquantes uniquement avec le support fourni. Format exact : {\\"questions\\":[{\\"question\\":\\"...\\",\\"options\\":[\\"...\\",\\"...\\",\\"...\\",\\"...\\"],\\"correctIndex\\":0,\\"explanation\\":\\"...\\"}]}";
+  const repaired=await window.eatdAskAgent({message:repairPrompt+"\\n\\nSORTIE À RÉPARER :\\n"+String(raw).slice(0,14000),context:source,agent:k,mode:"guided_course"});
+  try{return parse(repaired,isRecap?4:20)}catch(secondError){throw Error("Le devoir n'a pas pu être généré correctement après une seconde tentative. Vérifiez que le cours contient assez de texte puis réessayez. Détail : "+secondError.message)}
+ }
 }
 function button(text,cls){const b=document.createElement("button");b.type="button";b.className=cls||"assessment-button";b.textContent=text;return b}
 function score(answers,qs){let n=0;qs.forEach((q,i)=>{if(Number(answers[i])===q.correctIndex)n++});return{correct:n,total:qs.length,value:Math.round(n/qs.length*2000)/100}}
