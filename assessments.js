@@ -33,8 +33,8 @@ async function ask(k,item,isRecap){
     raw=await window.eatdAskAgent({message:"Corrige ta réponse et retourne exactement "+n+" questions NOUVELLES, complètes et valides en JSON strict. Pas de Markdown. Pour les QCM, ajoute options et correctIndex/correctIndices. Pour les réponses écrites/calculs, ajoute expectedAnswer et rubric. Réponse précédente : "+String(raw||firstError.message||"").slice(0,7000),context:source+"\nQuestions déjà produites à ne pas répéter :\n"+prior,agent:k,mode:"guided_course"});
     const parsed=parse(raw,n,true);
     const fresh=parsed.filter(q=>{const key=q.question.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();if(!key||seen.has(key))return false;seen.add(key);return true});
-    if(fresh.length){out.push(...fresh);failures=0}
-   }catch(secondError){if(failures>=6)throw Error("Impossible de générer les 20 questions complètes. L'agent ne fournit pas assez de questions valides. Réessayez.")}
+    if(fresh.length){out.push(...fresh);failures=0}else failures++;
+   }catch(secondError){failures++;if(failures>=6)throw Error("Impossible de générer les 20 questions complètes. L'agent ne fournit pas assez de questions valides. Réessayez.")}
   }
  }
  return out.slice(0,total);
