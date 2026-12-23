@@ -160,7 +160,7 @@ async function callGemini(messages){
   const system=messages.find(m=>m.role==="system")?.content||"";
   const contents=messages.filter(m=>m.role!=="system").map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
   const model=process.env.GEMINI_MODEL||"gemini-2.5-flash-lite";
-  const payload=await requestJson("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{"Content-Type":"application/json"},{systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.35,maxOutputTokens:4096}});
+  const payload=await requestJson("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{"Content-Type":"application/json"},{systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.25,maxOutputTokens:8192}});
   return {answer:extractText(payload),model,provider:"gemini"};
 }
 function compactGroqMessages(messages){
@@ -201,7 +201,7 @@ async function callOpenAICompatible(provider,messages){
     provider="neon_gateway";
   }
   const requestMessages=provider==="groq"?compactGroqMessages(messages):messages;
-  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:provider==="groq"?700:4096};
+  const requestBody={model,messages:requestMessages,temperature:0.35,max_completion_tokens:8192};
   // Les modèles de raisonnement Groq séparent parfois le raisonnement du texte final.
   // Demander explicitement une réponse finale visible évite de traiter un champ content vide comme une réponse valide.
   if(provider==="groq"&&model.startsWith("openai/gpt-oss-")){
@@ -217,7 +217,7 @@ async function callOpenAICompatible(provider,messages){
     return {answer,model,provider};
   }catch(firstError){
     // Une seconde tentative courte est utile lorsque le modèle n'a produit que des métadonnées ou un champ vide.
-    const retryBody={...requestBody,temperature:0.2,max_completion_tokens:6144};
+    const retryBody={...requestBody,temperature:0.2,max_completion_tokens:8192};
     payload=await requestJson(url,headers,retryBody);
     return {answer:extractText(payload),model,provider};
   }
