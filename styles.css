@@ -865,3 +865,56 @@ body.theme-midnight .lesson-assessment .assessment-validation-note{
 .lesson-assessment .assessment-validation-note *{
   color:inherit!important;
 }
+
+
+/* Reprise immédiate des activités pédagogiques : contraste forcé dans tous les thèmes */
+.learning-activity-retry-notice{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:12px!important;
+  margin:18px 0!important;
+  padding:16px 18px!important;
+  background:#fff0e8!important;
+  color:#702b16!important;
+  border:2px solid #d97848!important;
+  border-left:7px solid #b94b22!important;
+  border-radius:12px!important;
+  box-shadow:0 5px 18px rgba(90,35,15,.12)!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.learning-activity-retry-notice p{
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  color:#702b16!important;
+  background:transparent!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  line-height:1.65!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.learning-activity-retry-button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:46px!important;
+  padding:12px 20px!important;
+  background:#6b45bd!important;
+  color:#fff!important;
+  border:2px solid #50318f!important;
+  border-radius:10px!important;
+  font-size:14px!important;
+  font-weight:900!important;
+  cursor:pointer!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.learning-activity-retry-button:hover{background:#50318f!important;color:#fff!important}
+.learning-activity-retry-button:focus-visible{outline:3px solid #b9a9e7!important;outline-offset:3px!important}
+body.theme-dark .learning-activity-retry-notice,
+body.theme-midnight .learning-activity-retry-notice{background:#3b2525!important;color:#ffe4d8!important;border-color:#c66a49!important}
+body.theme-dark .learning-activity-retry-notice p,
+body.theme-midnight .learning-activity-retry-notice p{color:#ffe4d8!important;background:transparent!important}
