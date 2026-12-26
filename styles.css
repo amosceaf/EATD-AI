@@ -836,3 +836,32 @@ footer>span:nth-child(2){text-align:right}
 .topbar .eatd-signout{position:static!important;display:inline-flex;align-items:center;justify-content:center;margin-left:2px;white-space:nowrap;border:1px solid var(--line,#e3e5ed);border-radius:9px;background:transparent;padding:9px 12px;color:var(--muted,#5d578c);font-size:11px;font-weight:800;cursor:pointer}
 .topbar .eatd-signout[hidden]{display:none!important}
 @media(max-width:650px){footer{display:grid!important;grid-template-columns:1fr;row-gap:7px}footer>span:first-child,footer>span:nth-child(2){text-align:left}.topbar .top-profile{gap:8px}.topbar .eatd-signout{padding:8px 9px;font-size:10px}}
+
+
+/* Messages de validation des activités : contraste cohérent avec le thème actif */
+.lesson-assessment .assessment-warning,
+.lesson-assessment .assessment-success,
+.lesson-assessment .assessment-validation-note{
+  background:transparent!important;
+  color:inherit!important;
+  border:0!important;
+  border-left:3px solid var(--purple,#7955d9)!important;
+  border-radius:0 8px 8px 0!important;
+  padding:10px 12px!important;
+  line-height:1.65!important;
+}
+body.theme-dark .lesson-assessment .assessment-warning,
+body.theme-dark .lesson-assessment .assessment-success,
+body.theme-dark .lesson-assessment .assessment-validation-note,
+body.theme-midnight .lesson-assessment .assessment-warning,
+body.theme-midnight .lesson-assessment .assessment-success,
+body.theme-midnight .lesson-assessment .assessment-validation-note{
+  color:inherit!important;
+  background:transparent!important;
+  border-left-color:#9b87e7!important;
+}
+.lesson-assessment .assessment-warning *,
+.lesson-assessment .assessment-success *,
+.lesson-assessment .assessment-validation-note *{
+  color:inherit!important;
+}
