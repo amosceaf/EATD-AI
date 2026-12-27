@@ -90,19 +90,22 @@ function speakNextChunk(sequence,lang){
  utterance.onerror=(event)=>{if(sequence!==speechSequence)return;if(event.error==="canceled"||event.error==="interrupted")return;setVoiceOrbState("compact");speechQueue=[];};
  synth.speak(utterance);
 }
-function speakAnswer(text,force=false){
+function speakAnswer(text,force=false,fromUser=false){
  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"||(!force&&!voiceEnabled()))return;
  const cleaned=cleanAnswer(text);if(!cleaned)return;
  const sequence=++speechSequence;
  speechQueue=splitSpeechText(cleaned);
  const lang=window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR";
  setVoiceOrbState("preparing");
- // Chrome peut ignorer speak() lorsqu'il suit cancel() dans la même tâche.
- window.speechSynthesis.cancel();
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ // Depuis le bouton « Écouter », lancer speak() directement dans le clic
+ // conserve l'activation utilisateur exigée par certains navigateurs.
+ if(fromUser){speakNextChunk(sequence,lang);return;}
  setTimeout(()=>{
   if(sequence!==speechSequence)return;
   speakNextChunk(sequence,lang);
- },120);
+ },250);
 }
 function setupVoiceOrb(){
  const orb=document.getElementById("eatdVoiceOrb");
@@ -143,7 +146,10 @@ function addMessage(role, content, extraClass = "") {
  const node=document.createElement("div"); node.className="noria-message "+role+(extraClass?" "+extraClass:"");
  if(role==="assistant"){
   const badge=document.createElement("span");badge.className="noria-message-avatar";badge.textContent=currentProfile().icon;badge.setAttribute("aria-hidden","true");
-  const body=document.createElement("span");body.className="noria-message-content";body.textContent=cleanAnswer(content);node.append(badge,body);
+  const body=document.createElement("span");body.className="noria-message-content";body.textContent=cleanAnswer(content);
+  const listen=document.createElement("button");listen.type="button";listen.className="noria-voice-button noria-read-answer";listen.textContent=window.eatdCurrentEcue==="anglais"?"▶ Listen":"▶ Écouter";listen.setAttribute("aria-label",window.eatdCurrentEcue==="anglais"?"Read this answer aloud":"Lire cette réponse à voix haute");
+  listen.addEventListener("click",()=>speakAnswer(content,true,true));
+  node.append(badge,body,listen);
  }else node.textContent=content;
  messages.appendChild(node);messages.scrollTop=messages.scrollHeight;
 }
