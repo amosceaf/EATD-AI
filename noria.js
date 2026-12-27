@@ -20,6 +20,22 @@ const profiles = {
 let history = [], authenticated = false, activeAgent = "", activeRequest = null, activeConversationId = null;
 const localMode = () => ["localhost","127.0.0.1"].includes(window.location.hostname);
 const currentProfile = () => profiles[window.eatdCurrentEcue] || profiles.bureautique;
+
+// Les coupures réseau ponctuelles ne doivent pas interrompre une séance :
+// trois tentatives courtes, sans relancer une requête volontairement annulée.
+async function fetchWithRetry(url, options, attempts = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await fetch(url, { ...options, mode: "cors", cache: "no-store" });
+    } catch (error) {
+      lastError = error;
+      if (options.signal?.aborted || error?.name === "AbortError" || attempt === attempts - 1) throw error;
+      await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
 function cleanAnswer(value){
  let s=String(value??'').replace(/\r/g,'').replace(/[\u200B-\u200D\uFEFF]/g,'');
  s=s.split('\n').map(line=>{
@@ -114,7 +130,7 @@ function resetAgent(){const key=window.eatdCurrentEcue||"bureautique",profile=cu
 async function historyRequest(action,extra={},agentKey=window.eatdCurrentEcue||"bureautique"){
  const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
  const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
- const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({action,agent:agentKey,...extra})});
+ const response=await fetchWithRetry(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({action,agent:agentKey,...extra})});
  const payload=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(payload.error||"Impossible de charger l'historique.");
  return payload;
@@ -296,7 +312,7 @@ form?.addEventListener("submit",async(event)=>{
   if(controller.signal.aborted)throw new DOMException("Request aborted","AbortError");
   const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
   const prompt=(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message;
-  const response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,signal:controller.signal,body:JSON.stringify({message:prompt,history:[],mode:mode.value,context:getCourseContext(),documents:documentContext,agent,persist:true,conversationId:activeConversationId,legacyHistory})});
+  const response=await fetchWithRetry(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,signal:controller.signal,body:JSON.stringify({message:prompt,history:[],mode:mode.value,context:getCourseContext(),documents:documentContext,agent,persist:true,conversationId:activeConversationId,legacyHistory})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||payload.detail||(agent==="anglais"?"The AI service is temporarily unavailable.":"Le service IA est temporairement indisponible."));
   const answer=String(payload.answer||"").trim();if(!answer)throw new Error(agent==="anglais"?"The assistant did not return an answer.":"L'assistant n'a pas retourné de réponse.");
