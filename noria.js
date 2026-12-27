@@ -93,7 +93,7 @@ function speakNextChunk(sequence,lang){
 function speakAnswer(text,force=false,fromUser=false){
  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"||(!force&&!voiceEnabled()))return;
  const raw=cleanAnswer(text);if(!raw)return;
- const cleaned=window.eatdCurrentEcue==="anglais"?raw.split("\n").filter(line=>/^EN:\s*/i.test(line)).map(line=>line.replace(/^EN:\s*/i,"").trim()).filter(Boolean).join(" "):raw;
+ const englishLines=raw.split("\n").filter(line=>/^EN:\s*/i.test(line)).map(line=>line.replace(/^EN:\s*/i,"").trim()).filter(Boolean);const cleaned=window.eatdCurrentEcue==="anglais"?(englishLines.length?englishLines.join(" "):raw):raw;
  if(!cleaned)return;
  const sequence=++speechSequence;
  speechQueue=splitSpeechText(cleaned);
