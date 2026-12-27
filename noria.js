@@ -56,28 +56,53 @@ function detectSpeechLanguage(text){
  const en=(s.match(/\b(the|this|that|is|are|with|for|and|means|meaning|definition|example|course|what|how)\b/g)||[]).length;
  return accents>0||(fr>=2&&fr>=en)?'fr-FR':'en-GB';
 }
-let speechUtterance=null, speechSequence=0;
+let speechUtterance=null, speechSequence=0, speechQueue=[];
 function setVoiceOrbState(state){
  window.dispatchEvent(new CustomEvent("eatd-voice-state",{detail:{state}}));
 }
+function splitSpeechText(value,maxLength=220){
+ const words=String(value||"").split(/\s+/).filter(Boolean),chunks=[];
+ let current="";
+ for(const word of words){
+  const candidate=current?current+" "+word:word;
+  if(candidate.length>maxLength&&current){chunks.push(current);current=word;}
+  else current=candidate;
+ }
+ if(current)chunks.push(current);
+ return chunks;
+}
+function speakNextChunk(sequence,lang){
+ if(sequence!==speechSequence)return;
+ const synth=window.speechSynthesis;
+ const chunk=speechQueue.shift();
+ if(!chunk){speechUtterance=null;setVoiceOrbState("compact");return;}
+ const utterance=new SpeechSynthesisUtterance(chunk);
+ speechUtterance=utterance;
+ utterance.lang=lang;utterance.rate=0.94;utterance.pitch=1;
+ const voices=synth.getVoices();
+ const voice=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+ if(voice)utterance.voice=voice;
+ utterance.onstart=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
+ utterance.onboundary=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
+ utterance.onpause=()=>{if(sequence===speechSequence)setVoiceOrbState("paused");};
+ utterance.onresume=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
+ utterance.onend=()=>{if(sequence===speechSequence)speakNextChunk(sequence,lang);};
+ utterance.onerror=(event)=>{if(sequence!==speechSequence)return;if(event.error==="canceled"||event.error==="interrupted")return;setVoiceOrbState("compact");speechQueue=[];};
+ synth.speak(utterance);
+}
 function speakAnswer(text,force=false){
- if(!('speechSynthesis' in window)||(!force&&!voiceEnabled()))return;
+ if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"||(!force&&!voiceEnabled()))return;
  const cleaned=cleanAnswer(text);if(!cleaned)return;
  const sequence=++speechSequence;
- window.speechSynthesis.cancel();
- speechUtterance=new SpeechSynthesisUtterance(cleaned);
- speechUtterance.lang=(window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR");speechUtterance.rate=0.94;
- const voices=window.speechSynthesis.getVoices();
- const voice=voices.find(v=>v.lang.toLowerCase()===speechUtterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(speechUtterance.lang.slice(0,2)));
- if(voice)speechUtterance.voice=voice;
+ speechQueue=splitSpeechText(cleaned);
+ const lang=window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR";
  setVoiceOrbState("preparing");
- speechUtterance.onstart=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
- speechUtterance.onboundary=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
- speechUtterance.onpause=()=>{if(sequence===speechSequence)setVoiceOrbState("paused");};
- speechUtterance.onresume=()=>{if(sequence===speechSequence)setVoiceOrbState("speaking");};
- speechUtterance.onend=()=>{if(sequence===speechSequence)setVoiceOrbState("compact");};
- speechUtterance.onerror=()=>{if(sequence===speechSequence)setVoiceOrbState("compact");};
- window.speechSynthesis.speak(speechUtterance);
+ // Chrome peut ignorer speak() lorsqu'il suit cancel() dans la même tâche.
+ window.speechSynthesis.cancel();
+ setTimeout(()=>{
+  if(sequence!==speechSequence)return;
+  speakNextChunk(sequence,lang);
+ },120);
 }
 function setupVoiceOrb(){
  const orb=document.getElementById("eatdVoiceOrb");
