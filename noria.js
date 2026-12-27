@@ -92,7 +92,9 @@ function speakNextChunk(sequence,lang){
 }
 function speakAnswer(text,force=false,fromUser=false){
  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"||(!force&&!voiceEnabled()))return;
- const cleaned=cleanAnswer(text);if(!cleaned)return;
+ const raw=cleanAnswer(text);if(!raw)return;
+ const cleaned=window.eatdCurrentEcue==="anglais"?raw.split("\n").filter(line=>/^EN:\s*/i.test(line)).map(line=>line.replace(/^EN:\s*/i,"").trim()).filter(Boolean).join(" "):raw;
+ if(!cleaned)return;
  const sequence=++speechSequence;
  speechQueue=splitSpeechText(cleaned);
  const lang=window.eatdCurrentEcue==="anglais"?"en-GB":"fr-FR";
@@ -146,8 +148,15 @@ function addMessage(role, content, extraClass = "") {
  const node=document.createElement("div"); node.className="noria-message "+role+(extraClass?" "+extraClass:"");
  if(role==="assistant"){
   const badge=document.createElement("span");badge.className="noria-message-avatar";badge.textContent=currentProfile().icon;badge.setAttribute("aria-hidden","true");
-  const body=document.createElement("span");body.className="noria-message-content";body.textContent=cleanAnswer(content);
-  const listen=document.createElement("button");listen.type="button";listen.className="noria-voice-button noria-read-answer";listen.textContent=window.eatdCurrentEcue==="anglais"?"▶ Listen":"▶ Écouter";listen.setAttribute("aria-label",window.eatdCurrentEcue==="anglais"?"Read this answer aloud":"Lire cette réponse à voix haute");
+  const body=document.createElement("div");body.className="noria-message-content";
+  const answerText=cleanAnswer(content);
+  if(window.eatdCurrentEcue==="anglais"&&/^EN:\s*/im.test(answerText)){
+   const lines=answerText.split("\n");let pair=null;
+   const flushPair=()=>{if(!pair)return;const item=document.createElement("div");item.className="noria-bilingual-pair";const en=document.createElement("div");en.className="noria-english-line";en.textContent=pair.en;const fr=document.createElement("div");fr.className="noria-french-line";fr.textContent=pair.fr;item.append(en,fr);body.appendChild(item);pair=null;};
+   for(const line of lines){const en=line.match(/^EN:\s*(.*)$/i),fr=line.match(/^FR:\s*(.*)$/i);if(en){flushPair();pair={en:en[1],fr:""};}else if(fr&&pair){pair.fr=fr[1];flushPair();}else if(line.trim()){flushPair();const p=document.createElement("p");p.className="noria-unpaired-line";p.textContent=line;body.appendChild(p);}}
+   flushPair();
+  }else body.textContent=answerText;
+  const listen=document.createElement("button");listen.type="button";listen.className="noria-voice-button noria-read-answer";listen.textContent=window.eatdCurrentEcue==="anglais"?"▶ Listen":"▶ Écouter";listen.setAttribute("aria-label",window.eatdCurrentEcue==="anglais"?"Read the English sentences aloud":"Lire cette réponse à voix haute");
   listen.addEventListener("click",()=>speakAnswer(content,true,true));
   node.append(badge,body,listen);
  }else node.textContent=content;
@@ -244,11 +253,11 @@ window.eatdAskAgent=async function({message,context="",agent=window.eatdCurrentE
  const legacyHistory=(()=>{try{const old=JSON.parse(localStorage.getItem("eatd_chat_history_"+agent)||"[]");return Array.isArray(old)?old.slice(-6).map(x=>({role:x?.role,content:String(x?.content||"").slice(0,600)})):[];}catch{return [];}})();
  let response;
  try{
-  response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
+  response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Answer in clear, natural English. For EVERY English sentence, write exactly two consecutive lines: EN: [the English sentence] then FR: [a faithful French translation of that same sentence]. Repeat this pair for every sentence. Keep English and French separate. Do not omit translations and do not add unpaired explanations.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
  }catch(firstError){
   await new Promise(resolve=>setTimeout(resolve,900));
   try{
-   response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
+   response=await fetch(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,body:JSON.stringify({persist:true,conversationId:activeConversationId,legacyHistory,message:(agent==="anglais"?"Answer in clear, natural English. For EVERY English sentence, write exactly two consecutive lines: EN: [the English sentence] then FR: [a faithful French translation of that same sentence]. Repeat this pair for every sentence. Keep English and French separate. Do not omit translations and do not add unpaired explanations.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message,history,mode,context:String(context||"").slice(0,12000),agent})});
   }catch(secondError){
    console.error("EATD AI network request failed twice:",firstError,secondError);
    throw new Error(agent==="anglais"?"The EATD AI server could not be reached after retry.":"Le serveur EATD AI ne répond pas après une nouvelle tentative. Le problème vient de la liaison avec le serveur, pas de votre connexion habituelle.");
@@ -342,7 +351,7 @@ form?.addEventListener("submit",async(event)=>{
   const token=window.eatdGetAuthToken?await window.eatdGetAuthToken():"";
   if(controller.signal.aborted)throw new DOMException("Request aborted","AbortError");
   const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;
-  const prompt=(agent==="anglais"?"Please answer in clear, natural English only.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message;
+  const prompt=(agent==="anglais"?"Answer in clear, natural English. For EVERY English sentence, write exactly two consecutive lines: EN: [the English sentence] then FR: [a faithful French translation of that same sentence]. Repeat this pair for every sentence. Keep English and French separate. Do not omit translations and do not add unpaired explanations.":"Réponds uniquement en français clair.")+"\n\nStudent request: "+message;
   const response=await fetchWithRetry(localMode()?LOCAL_API_URL:API_URL,{method:"POST",headers,signal:controller.signal,body:JSON.stringify({message:prompt,history:[],mode:mode.value,context:getCourseContext(),documents:documentContext,agent,persist:true,conversationId:activeConversationId,legacyHistory})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||payload.detail||(agent==="anglais"?"The AI service is temporarily unavailable.":"Le service IA est temporairement indisponible."));
