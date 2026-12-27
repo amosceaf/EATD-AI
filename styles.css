@@ -318,6 +318,15 @@ body.theme-dark .assignment-workspace,body.theme-dark .assignment-result,body.th
 .noria-voice-controls{display:flex;gap:9px;align-items:center;margin-top:8px}
 .noria-voice-button{border:1px solid #dce3ef;border-radius:10px;background:#fff;color:#263e69;padding:8px 12px;font:600 12px "DM Sans",sans-serif;cursor:pointer}
 .noria-voice-button:hover{background:#f2f5fb}
+.noria-bilingual-pair{padding:7px 0;border-bottom:1px solid #edf0f5}
+.noria-bilingual-pair:last-child{border-bottom:0}
+.noria-english-line{font-weight:600;color:#263650}
+.noria-french-line{margin-top:3px;color:#68758a;font-size:12px;font-style:italic}
+.noria-unpaired-line{margin:5px 0}
+body.theme-dark .noria-bilingual-pair{border-color:#454963}
+body.theme-dark .noria-english-line{color:#f0eff8}
+body.theme-dark .noria-french-line{color:#b9bfd2}
+
 .noria-voice-button.recording{background:#fff0ef;border-color:#e8aaa5;color:#a13d36}
 .noria-stop-voice{color:#68758b}
 @media(max-width:640px){.noria-voice-controls{flex-wrap:wrap}.noria-voice-button{min-height:40px}}
